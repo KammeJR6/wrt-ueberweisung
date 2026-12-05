@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dein Schreibtisch – Überweisungen üben</title>
+<style>
+  /* Plan: Holzschreibtisch von oben, weisses Papier, Tinte dunkelblau. Formular orange wie der echte Vordruck. */
+  :root{--holz1:#8C6239;--holz2:#6E4B2A;--filz:#2E3B35;--papier:#FFFFFF;--ink:#17202B;--mute:#5C6773;--line:#D5D9DE;
+        --blau:#1F3864;--blau-l:#E8EDF5;--gruen:#2C5F2D;--gruen-l:#E7F0E7;--gelb:#8A6100;--gelb-l:#FBF2DC;--rot:#9A3324;--rot-l:#FBEAE7;
+        --vordruck:#F6A623;--vordruck-l:#FDE8C7;--vordruck-r:#D0021B;--app:#15415C;--schatten:0 6px 18px rgba(0,0,0,.28)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--holz2);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-text-size-adjust:100%}
+  h1,h2,h3{margin:0 0 .5rem;line-height:1.25;font-weight:700}
+  button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--blau);background:var(--blau);color:#fff;padding:.6rem 1.1rem}
+  button.sek{background:#fff;color:var(--blau)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #0A84FF;outline-offset:2px}
+  input{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:.45rem .55rem;width:100%}
+  .karte{background:var(--papier);border-radius:12px;padding:1.3rem 1.5rem;box-shadow:var(--schatten)}
+  .mute{color:var(--mute)}.mini{font-size:.86rem}.mono{font-family:"Courier New",ui-monospace,monospace}
+  .hide{display:none!important}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ======================= START ======================= -->
+<style>
+  #start{min-height:100vh;display:grid;place-items:center;padding:1rem;
+         background:radial-gradient(120% 90% at 30% 0%,#A4794A 0%,var(--holz1) 45%,var(--holz2) 100%)}
+  #start .karte{max-width:560px}
+  #start h1{font-size:1.75rem}
+  .feld{margin:.9rem 0}
+  .feld label{display:block;font-weight:600;margin-bottom:.25rem;font-size:.95rem}
+  .zeile2{display:grid;grid-template-columns:2fr 1fr;gap:.8rem}
+  .hinw{background:var(--blau-l);border-radius:8px;padding:.75rem .95rem;font-size:.9rem;margin-top:1rem}
+</style>
+<section id="start">
+  <div class="karte">
+    <h1>Dein Schreibtisch</h1>
+    <p class="mute" style="margin-top:0">Die Post ist da. Vier Rechnungen wollen bezahlt werden – und eine Nachricht solltest du dir genau ansehen. Du entscheidest jedes Mal: Überweisungsträger von Hand oder Online-Banking.</p>
+    <div class="zeile2">
+      <div class="feld"><label for="f-name">Dein Vorname</label><input id="f-name" maxlength="12" autocomplete="off" placeholder="z. B. Mia"></div>
+      <div class="feld"><label for="f-klasse">Klasse</label><input id="f-klasse" maxlength="3" autocomplete="off" placeholder="8a"></div>
+    </div>
+    <p id="start-fehler" class="mini hide" style="color:var(--rot);font-weight:600"></p>
+    <button id="btn-start" style="width:100%;margin-top:.4rem">Schreibtisch öffnen</button>
+    <div class="hinw">Du bekommst dein eigenes Konto mit eigener IBAN. Dein Name bleibt auf diesem Gerät, es wird nichts gesendet. Am Ende gibt es einen kurzen Code für deine Lehrkraft.</div>
+  </div>
+</section>
+
+<!-- ======================= SCHREIBTISCH ======================= -->
+<style>
+  #desk{min-height:100vh;padding:0 0 3rem;
+        background:radial-gradient(60% 45% at 78% 6%,rgba(255,236,190,.55) 0%,rgba(255,236,190,.12) 45%,rgba(255,236,190,0) 70%),
+                   radial-gradient(130% 80% at 20% -10%,rgba(255,236,200,.3) 0%,rgba(255,236,200,0) 55%),
+                   repeating-linear-gradient(91deg,rgba(0,0,0,.09) 0 1px,rgba(255,255,255,.05) 1px 3px,rgba(0,0,0,0) 3px 9px),
+                   repeating-linear-gradient(94deg,rgba(0,0,0,.05) 0 2px,rgba(255,255,255,.03) 2px 7px,rgba(0,0,0,0) 7px 15px),
+                   linear-gradient(160deg,#9A6C3E 0%,var(--holz1) 40%,#5E4024 100%)}
+  .wrap{max-width:1180px;margin:0 auto;padding:1rem}
+  .kopf{display:flex;flex-wrap:wrap;gap:.9rem;align-items:center;justify-content:space-between;padding:1rem 0 .3rem;color:#FFF3E2}
+  .kopf h2{font-size:1.2rem;margin:0;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+  .kopf .sub{font-size:.88rem;opacity:.85}
+  /* Kontokarte wie eine Bankkarte */
+  .bankkarte{background:linear-gradient(135deg,#1F3864 0%,#2F5496 55%,#1F3864 100%);color:#fff;border-radius:11px;
+             padding:.75rem .95rem;min-width:270px;box-shadow:var(--schatten);position:relative;overflow:hidden}
+  .bankkarte .inst{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+  .bankkarte .stand{font-size:1.45rem;font-weight:700;margin:.1rem 0 .15rem}
+  .bankkarte .ib{font-family:"Courier New",monospace;font-size:.82rem;letter-spacing:.04em;opacity:.95}
+  .bankkarte .chip{position:absolute;right:.8rem;top:.8rem;width:30px;height:23px;border-radius:4px;
+                   background:linear-gradient(135deg,#E8C87A,#B8923F);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+  /* Tischfläche */
+  .tisch{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:1.1rem;margin-top:.6rem;align-items:start}
+  .filz{position:relative;background:var(--filz);border-radius:12px;padding:1.6rem 1.4rem;min-height:520px;
+        background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.022) 0 2px,rgba(0,0,0,0) 2px 4px);
+        box-shadow:inset 0 0 55px rgba(0,0,0,.45),0 4px 18px rgba(0,0,0,.4)}
+  .filz::after{content:"";position:absolute;inset:7px;border-radius:8px;border:1px dashed rgba(255,255,255,.16);pointer-events:none}
+  .dekospalte{position:relative;height:560px}
+  .deko{position:absolute;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+  .briefe{display:grid;grid-template-columns:repeat(auto-fill,minmax(222px,1fr));gap:1.5rem}
+  .brief{position:relative;background:var(--papier);border:0;border-left:5px solid var(--blau);border-radius:3px;
+         padding:.95rem 1rem 1rem;text-align:left;color:var(--ink);box-shadow:0 5px 16px rgba(0,0,0,.35);
+         transition:transform .18s ease,box-shadow .18s ease;width:100%}
+  .brief:hover,.brief:focus-visible{transform:translateY(-6px) scale(1.015);box-shadow:0 14px 28px rgba(0,0,0,.42);z-index:3}
+  .brief .abs{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+  .brief .bt{font-weight:700;font-size:1.06rem;margin:.28rem 0 .1rem}
+  .brief .zl{font-size:.88rem;color:var(--mute)}
+  .brief .sum{font-size:1.32rem;font-weight:700;color:var(--blau);margin-top:.5rem}
+  .brief .fa{font-size:.8rem;color:var(--mute);margin-top:.35rem}
+  .brief .klammer{position:absolute;right:14px;top:-7px;width:16px;height:26px;border:2.5px solid #9AA3AC;border-bottom-color:transparent;border-radius:7px 7px 0 0}
+  .brief.weg{transform:translate(18%,-150%) rotate(11deg);opacity:0;transition:transform .6s ease-in,opacity .6s ease-in;pointer-events:none}
+  .erledigt{background:rgba(255,255,255,.14);border:1.5px dashed rgba(255,255,255,.45);border-radius:8px;padding:1.1rem;text-align:center;color:#FFF3E2}
+  .erledigt .st{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+  .haken{display:inline-block;width:26px;height:26px;border-radius:50%;background:#7FB069;color:#15300F;line-height:26px;font-weight:700;margin-bottom:.3rem}
+  .fertigbox{background:var(--papier);border-radius:12px;padding:1.5rem;margin-top:1.6rem;text-align:center;box-shadow:var(--schatten)}
+  .tischleiste{display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center;margin-top:1.4rem}
+  @media (max-width:860px){.tisch{grid-template-columns:1fr}.dekospalte{display:none}}
+  @media (max-width:560px){.filz{padding:1rem .8rem;border-radius:9px}}
+</style>
+<section id="desk" class="hide">
+  <div class="wrap">
+    <div class="kopf">
+      <div>
+        <h2>Dein Schreibtisch</h2>
+        <p class="sub" style="margin:.15rem 0 0">Noch offen: <b id="offen-zahl">5</b> · <span id="tisch-hinweis">Stufe 1 von 5 ist dran.</span></p>
+      </div>
+      <div class="bankkarte">
+        <div class="chip"></div>
+        <div class="inst">Lernbank Gotha</div>
+        <div class="stand" id="k-stand">500,00 €</div>
+        <div class="ib" id="k-iban">DE00 0000 0000 0000 0000 00</div>
+        <div class="inst" style="margin-top:.15rem" id="k-name"></div>
+      </div>
+    </div>
+
+    <div class="tisch">
+      <div class="filz"><div class="briefe" id="briefe"></div></div>
+      <div class="dekospalte">
+        <!-- Schreibtischlampe, von oben -->
+        <svg class="deko" style="left:2%;top:-7%;width:168px;height:168px;filter:none" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="48" fill="#FFE9B8" opacity=".16"/>
+          <circle cx="50" cy="50" r="34" fill="#FFE9B8" opacity=".16"/>
+          <circle cx="50" cy="50" r="19" fill="#B9BEC5" opacity=".9"/>
+          <circle cx="50" cy="50" r="15" fill="#7E858D"/>
+          <circle cx="50" cy="50" r="8" fill="#FFF6DD"/>
+        </svg>
+        <!-- Kaffeebecher -->
+        <svg class="deko" style="left:18%;top:17%;width:104px;height:104px" viewBox="0 0 100 100" aria-hidden="true">
+          <ellipse cx="46" cy="74" rx="30" ry="7" fill="#000" opacity=".2"/>
+          <path d="M74 38h10a9 9 0 0 1 0 18H74z" fill="none" stroke="#EDE7DE" stroke-width="6"/>
+          <circle cx="44" cy="50" r="30" fill="#F4EFE7"/><circle cx="44" cy="50" r="25" fill="#E6DFD4"/>
+          <circle cx="44" cy="50" r="22" fill="#4A2F1C"/><circle cx="44" cy="50" r="22" fill="none" stroke="#38220F" stroke-width="2"/>
+          <ellipse cx="38" cy="43" rx="7" ry="4" fill="#6B452A" opacity=".55"/>
+        </svg>
+        <!-- Kaffeering auf dem Holz -->
+        <svg class="deko" style="left:62%;top:17%;width:46px;height:46px;filter:none;opacity:.42" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="16" fill="none" stroke="#4A2F1C" stroke-width="2.5" opacity=".45"/>
+        </svg>
+        <!-- Notizblock mit Haftnotiz -->
+        <svg class="deko" style="left:4%;top:36%;width:116px;height:132px" viewBox="0 0 100 114" aria-hidden="true">
+          <g transform="rotate(-5 50 57)">
+            <rect x="8" y="8" width="84" height="100" rx="3" fill="#FFFDF5" stroke="#D9D2C2"/>
+            <rect x="8" y="8" width="84" height="12" rx="3" fill="#C9CDD2"/>
+            <g stroke="#C6D4E6" stroke-width="1.6">
+              <path d="M16 34h68M16 46h68M16 58h68M16 70h68M16 82h68M16 94h58"/>
+            </g>
+            <path d="M22 8v12M38 8v12M54 8v12M70 8v12" stroke="#8B9199" stroke-width="2.4"/>
+          </g>
+        </svg>
+        <svg class="deko" style="left:46%;top:48%;width:74px;height:74px" viewBox="0 0 60 60" aria-hidden="true">
+          <g transform="rotate(7 30 30)">
+            <rect x="4" y="4" width="52" height="52" fill="#F7E26B"/>
+            <path d="M4 4 h52 v6 H4z" fill="#EFD44F"/>
+            <g stroke="#9A8A2E" stroke-width="2" stroke-linecap="round">
+              <path d="M12 22h36M12 32h36M12 42h22"/>
+            </g>
+          </g>
+        </svg>
+        <!-- Stift -->
+        <svg class="deko" style="left:-2%;top:63%;width:168px;height:56px" viewBox="0 0 160 52" aria-hidden="true">
+          <g transform="rotate(-16 80 26)">
+            <rect x="22" y="18" width="112" height="13" rx="6" fill="#1F3864"/>
+            <rect x="22" y="18" width="112" height="5" rx="2.5" fill="#2F5496"/>
+            <path d="M22 18 L6 24.5 L22 31 Z" fill="#E8DCC8"/><path d="M12 21.5 L6 24.5 L12 27.5 Z" fill="#17202B"/>
+            <rect x="128" y="16" width="12" height="17" rx="3" fill="#C9CDD2"/>
+          </g>
+        </svg>
+        <!-- Smartphone -->
+        <svg class="deko" style="left:40%;top:70%;width:70px;height:126px" viewBox="0 0 66 118" aria-hidden="true">
+          <g transform="rotate(11 33 59)">
+            <rect x="4" y="2" width="58" height="114" rx="11" fill="#20252B"/>
+            <rect x="8" y="9" width="50" height="100" rx="6" fill="#39414A"/>
+            <rect x="24" y="4.5" width="18" height="3.5" rx="1.75" fill="#11151A"/>
+            <rect x="22" y="110" width="22" height="3" rx="1.5" fill="#596470"/>
+          </g>
+        </svg>
+        <!-- Pflanze -->
+        <svg class="deko" style="left:6%;top:80%;width:100px;height:100px" viewBox="0 0 100 100" aria-hidden="true">
+          <ellipse cx="50" cy="80" rx="27" ry="7" fill="#000" opacity=".22"/>
+          <circle cx="50" cy="50" r="27" fill="#B5651D"/><circle cx="50" cy="50" r="22" fill="#7A3E12"/>
+          <circle cx="50" cy="50" r="19" fill="#3E2A17"/>
+          <ellipse cx="42" cy="44" rx="11" ry="7" fill="#4C7A3F" transform="rotate(-25 42 44)"/>
+          <ellipse cx="58" cy="46" rx="12" ry="7" fill="#5F9150" transform="rotate(20 58 46)"/>
+          <ellipse cx="50" cy="56" rx="10" ry="6.5" fill="#3F6836" transform="rotate(-5 50 56)"/>
+          <ellipse cx="55" cy="38" rx="8" ry="5" fill="#6DA35C" transform="rotate(40 55 38)"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="tischleiste">
+      <button class="sek" id="btn-klassenbank">Klassenbank: Geld an Mitschüler senden</button>
+    </div>
+
+    <div id="fertigbox" class="fertigbox hide">
+      <h3>Der Tisch ist leer.</h3>
+      <p class="mute" style="margin-top:0">Alle fünf Fälle sind erledigt.</p>
+      <button id="btn-auswertung">Zur Auswertung</button>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= FALL: RECHNUNG + FORMULAR ======================= -->
+<style>
+  #fall{position:fixed;inset:0;z-index:30;background:linear-gradient(160deg,#9A6C3E 0%,var(--holz1) 45%,#5E4024 100%);overflow-y:auto}
+  body.tast-auf #fall{padding-bottom:330px}
+  .fallkopf{position:sticky;top:0;z-index:5;background:rgba(30,20,10,.92);color:#FFF3E2;padding:.6rem 1rem;
+            display:flex;gap:.8rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .fallkopf .ti{font-weight:700}
+  .umschalter{display:flex;gap:.3rem;background:rgba(255,255,255,.14);border-radius:9px;padding:.22rem}
+  .umschalter button{background:transparent;border:0;color:#FFF3E2;padding:.42rem .85rem;border-radius:7px;font-size:.92rem}
+  .umschalter button.an{background:#FFF3E2;color:#2A1C0E;font-weight:700}
+  .split{display:grid;grid-template-columns:minmax(0,0.84fr) minmax(0,1.16fr);gap:1.2rem;padding:1.2rem;max-width:1420px;margin:0 auto}
+  @media (max-width:980px){.split{grid-template-columns:1fr}}
+  .seite{min-width:0}
+  /* Rechnung als Blatt */
+  .rechnung{background:#fff;border-radius:3px;padding:1.5rem 1.6rem;box-shadow:var(--schatten);position:relative}
+  .rechnung .firmenkopf{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;flex-wrap:wrap}
+  .rechnung .logo{width:34px;height:34px;border-radius:7px;background:var(--blau);color:#fff;display:grid;place-items:center;font-weight:700}
+  .rechnung .firma{font-size:1.18rem;font-weight:700;line-height:1.2}
+  .rechnung .adr{font-size:.8rem;color:var(--mute)}
+  .rechnung .meta{font-size:.82rem;color:var(--mute);text-align:right;flex:0 0 auto;margin-left:auto}
+  @media (max-width:520px){.rechnung .meta{text-align:left;margin-left:0}}
+  .rechnung hr{border:0;border-top:2px solid var(--ink);margin:.75rem 0 0}
+  .postab{font-size:.78rem;color:var(--mute);margin:.9rem 0 .2rem}
+  .rgtab{width:100%;border-collapse:collapse;margin:.7rem 0}
+  .rgtab th,.rgtab td{text-align:left;padding:.42rem .25rem;border-bottom:1px solid var(--line);font-size:.9rem}
+  .rgtab .r{text-align:right}
+  .rgtab tr.ges td{font-weight:700;font-size:1.08rem;border-bottom:none;border-top:2px solid var(--ink);padding-top:.55rem}
+  .bankbox{background:var(--blau-l);border-radius:8px;padding:.8rem .95rem;margin-top:.9rem;font-size:.92rem;line-height:1.65;position:relative}
+  .bankbox b{display:block;margin-bottom:.1rem}
+  .girocode{position:absolute;right:.9rem;top:.8rem;width:62px;height:62px;background:#fff;border:1px solid var(--line);border-radius:4px;padding:4px}
+  .girocode .lab{font-size:.52rem;text-align:center;color:var(--mute);margin-top:1px}
+  .nachricht{background:var(--gelb-l);border-left:4px solid var(--gelb);border-radius:6px;padding:1rem 1.1rem;line-height:1.65;font-size:.95rem}
+  .chatkopf{display:flex;gap:.7rem;align-items:center;margin-bottom:.7rem}
+  .chatkopf .av{width:38px;height:38px;border-radius:50%;background:#C9CDD2;display:grid;place-items:center;font-weight:700;color:#4A535C}
+</style>
+<section id="fall" class="hide">
+  <div class="fallkopf">
+    <span class="ti" id="fall-titel"></span>
+    <div class="umschalter" id="fall-umschalter">
+      <button data-modus="papier" id="um-papier">Überweisungsträger</button>
+      <button data-modus="app" id="um-app">Online-Banking</button>
+    </div>
+    <button class="sek" id="btn-fall-zu">Zurück zum Tisch</button>
+  </div>
+  <div class="split">
+    <div class="seite" id="fall-links"></div>
+    <div class="seite" id="fall-rechts"></div>
+  </div>
+  <div style="height:300px"></div>
+</section>
+
+<!-- ======================= ÜBERWEISUNGSTRÄGER ======================= -->
+<style>
+  .minikonto{display:flex;gap:1rem;justify-content:space-between;align-items:center;flex-wrap:wrap;
+             background:linear-gradient(135deg,#1F3864,#2F5496);color:#fff;border-radius:10px;
+             padding:.7rem 1rem;margin-bottom:.9rem;box-shadow:var(--schatten)}
+  .minikonto span{display:block}
+  .mk-t{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;opacity:.82}
+  .mk-n{font-size:1.05rem;font-weight:700;margin:.08rem 0}
+  .mk-i{font-family:"Courier New",monospace;font-size:.86rem;letter-spacing:.04em}
+  .mk-r{text-align:right}
+  .mk-s{font-size:1.15rem;font-weight:700}
+  .hilfe{background:#FFF8E6;border:1px solid #E0C185;border-left:5px solid var(--gelb);border-radius:9px;
+         padding:.85rem 1rem;margin-bottom:.9rem}
+  .hilfe-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;margin-bottom:.5rem;flex-wrap:wrap}
+  .hilfe-kopf b{font-size:.98rem}
+  .stufe{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:#8A6100;font-weight:700}
+  .hilfe dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.3rem .8rem;font-size:.9rem}
+  .hilfe dt{font-weight:700;white-space:nowrap}
+  .hilfe dd{margin:0;color:#4A4030}
+  .hilfe-knopf{margin-bottom:.9rem}
+  .ohne-hilfe{color:#FFF3E2;opacity:.8;font-size:.86rem;margin:0 .2rem .8rem}
+  .stufenpunkte{display:flex;gap:3px;margin-top:.45rem}
+  .stufenpunkte i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+  .stufenpunkte i.an{background:var(--blau)}
+  .brief .kopfz{display:flex;gap:.6rem;align-items:center}
+  .gesperrt{position:relative;background:#F0EDE6;border-left:5px solid #B6BAC0;border-radius:3px;
+            padding:.95rem 1rem 1rem;text-align:left;color:#7A828B;box-shadow:0 3px 10px rgba(0,0,0,.28);
+            filter:grayscale(.9);opacity:.62}
+  .gesperrt .bt{font-weight:700;font-size:1.06rem;margin:.28rem 0 .1rem;color:#5C6773}
+  .gesperrt .zl,.gesperrt .abs{font-size:.84rem;color:#8A9199}
+  .gesperrt .abs{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase}
+  .gesperrt .sum{font-size:1.32rem;font-weight:700;color:#8A9199;margin-top:.5rem}
+  .gesperrt .schloss{display:flex;align-items:center;gap:.4rem;font-size:.82rem;margin-top:.45rem}
+  .jetzt{position:absolute;top:-10px;left:12px;background:var(--blau);color:#fff;font-size:.68rem;
+         letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:.2rem .55rem;border-radius:11px;
+         box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .brief .kopfz svg{flex:0 0 auto;border-radius:9px}
+
+  .vordruck{background:#fff;border:1px solid #E0A33E;border-radius:4px;padding:.9rem .95rem 1.1rem;box-shadow:var(--schatten);
+            --zw:clamp(13px,2.05vw,20px);--zh:calc(var(--zw) * 1.45)}
+  @media (max-width:980px){.vordruck{--zw:clamp(12px,3.6vw,20px)}}
+  .vd-kopf{display:flex;justify-content:space-between;gap:.8rem;align-items:flex-start;border-bottom:2px solid var(--vordruck);padding-bottom:.5rem;margin-bottom:.7rem}
+  .vd-kopf .t1{font-size:1.1rem;font-weight:700}
+  .vd-kopf .t1 span{font-weight:400;color:var(--mute)}
+  .vd-kopf .t2{font-size:.72rem;color:var(--vordruck-r);font-weight:700;text-align:right;line-height:1.3;max-width:200px}
+  .vd-feld{margin-bottom:.55rem}
+  .vd-lab{font-size:.69rem;font-weight:700;color:var(--vordruck-r);letter-spacing:.01em;margin-bottom:.15rem;line-height:1.3}
+  .vd-lab i{font-weight:400;font-style:normal;color:#A8761F;font-size:.63rem}
+  .zellen{display:flex;gap:2px;flex-wrap:nowrap;cursor:text}
+  .zellen.umbruch{flex-wrap:wrap}
+  .zelle{width:var(--zw);height:var(--zh);background:var(--vordruck-l);border-bottom:1.5px solid var(--vordruck);
+         display:grid;place-items:center;font-family:"Courier New",monospace;font-size:calc(var(--zw) * .78);
+         color:var(--blau);font-weight:700;flex:0 0 auto}
+  .zelle.leer{background:#FEF5E6}
+  .zellen.aktiv .zelle{background:#FFF1D2;border-bottom-color:var(--vordruck-r)}
+  .zelle.caret{box-shadow:inset 0 -3px 0 var(--vordruck-r)}
+  .vd-reihe{display:flex;gap:.9rem;flex-wrap:wrap;align-items:flex-end}
+  .vd-unten{display:grid;grid-template-columns:1fr 1.5fr;gap:.9rem;margin-top:.9rem;border-top:1px solid var(--vordruck);padding-top:.7rem}
+  .vd-box{border:1px solid #E6C68B;border-radius:4px;padding:.45rem .6rem;min-height:62px}
+  .vd-box .bl{font-size:.68rem;font-weight:700;color:var(--vordruck-r);margin-bottom:.2rem}
+  .sigfeld{font-family:"Segoe Script","Bradley Hand","Brush Script MT",cursive;font-size:1.3rem;color:#1B3A6B;min-height:30px;cursor:pointer}
+  .sigfeld.leer{font-family:inherit;font-size:.82rem;color:var(--mute);font-style:italic}
+  .datumfeld{font-family:"Courier New",monospace;font-size:1rem;color:var(--blau);cursor:pointer;min-height:26px}
+  .datumfeld.leer{font-family:inherit;font-size:.82rem;color:var(--mute);font-style:italic}
+  .vd-fuss{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1rem}
+  .vd-fuss button{flex:1 1 200px}
+</style>
+
+<!-- ======================= BANKING-APP ======================= -->
+<style>
+  .app{max-width:430px;margin:0 auto;background:#fff;border-radius:22px;overflow:hidden;box-shadow:var(--schatten);border:9px solid #20252B}
+  .app-top{background:var(--app);color:#fff;padding:.7rem .9rem;display:flex;align-items:center;justify-content:space-between;font-size:.95rem}
+  .app-top .mid{font-weight:700}
+  .app-top button{background:none;border:0;color:#fff;padding:.2rem .3rem;font-size:.95rem}
+  .app-top button.senden{font-weight:700}
+  .app-werkz{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;padding:.7rem}
+  .app-werkz button{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:.55rem .2rem;font-size:.76rem;display:grid;gap:.25rem;justify-items:center}
+  .app-werkz button svg{width:21px;height:21px}
+  .app-grp{font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);padding:.7rem .95rem .3rem}
+  .app-konto{margin:0 .7rem;background:#F2F4F7;border-radius:9px;padding:.7rem .85rem}
+  .app-konto .n{font-weight:600;font-size:.92rem}
+  .app-konto .i{font-family:"Courier New",monospace;font-size:.8rem;color:var(--mute)}
+  .app-konto .s{font-weight:700;margin-top:.2rem}
+  .app-zeile{border-top:1px solid #E7EAEE;padding:.72rem .95rem;display:flex;align-items:center;gap:.6rem;cursor:pointer;min-height:49px}
+  .app-zeile:last-child{border-bottom:1px solid #E7EAEE}
+  .app-zeile .pf{color:var(--mute);font-size:1.1rem;flex:0 0 auto}
+  .app-zeile .wert{flex:1;min-width:0;overflow-wrap:anywhere}
+  .app-zeile .wert.leer{color:#9AA3AC}
+  .app-zeile .wert.iban{font-family:"Courier New",monospace;font-size:.92rem}
+  .app-zeile.aktiv{background:#EAF2F8;box-shadow:inset 3px 0 0 var(--app)}
+  .app-opt{display:flex;align-items:center;justify-content:space-between;gap:.6rem;border-top:1px solid #E7EAEE;padding:.72rem .95rem;font-size:.93rem}
+  .app-opt:last-child{border-bottom:1px solid #E7EAEE}
+  .schalter{width:46px;height:27px;border-radius:14px;background:#CBD2D9;position:relative;border:0;padding:0;flex:0 0 auto}
+  .schalter i{position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:left .15s}
+  .schalter.an{background:#5C9A68}.schalter.an i{left:22px}
+  .app-fuss{padding:.9rem}
+  .app-fuss button{width:100%}
+</style>
+
+<!-- ======================= BILDSCHIRM-TASTATUR ======================= -->
+<style>
+  #tastatur{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#D7DAE0;border-top:1px solid #AEB4BD;
+            padding:.45rem .4rem calc(.45rem + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px rgba(0,0,0,.25)}
+  #tastatur .kopfz{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.1rem .35rem .35rem;font-size:.82rem;color:#3C444D}
+  #tastatur .kopfz b{color:var(--ink)}
+  .treihe{display:flex;gap:.3rem;justify-content:center;margin-bottom:.3rem}
+  .taste{flex:1 1 0;min-width:0;max-width:52px;height:42px;border-radius:6px;border:0;background:#fff;color:var(--ink);
+         font-size:1rem;font-weight:600;box-shadow:0 1px 1px rgba(0,0,0,.3);padding:0}
+  .taste.breit{max-width:120px;flex:2 1 0;background:#AFB6BE;font-size:.86rem}
+  .taste.ok{background:var(--blau);color:#fff}
+  .taste:active{background:#C8CDD3}
+  .zahl .taste{max-width:84px;height:46px;font-size:1.2rem}
+  @media (max-width:420px){.taste{height:38px;font-size:.92rem}}
+</style>
+<div id="tastatur" class="hide" aria-label="Bildschirmtastatur">
+  <div class="kopfz"><span id="tast-feld"></span><span id="tast-rest" class="mini"></span></div>
+  <div id="tast-reihen"></div>
+</div>
+
+<!-- ======================= RÜCKMELDUNG ======================= -->
+<style>
+  .overlay{position:fixed;inset:0;background:rgba(25,18,10,.68);display:grid;place-items:start center;overflow-y:auto;padding:1.2rem;z-index:70}
+  .blatt{background:#fff;border-radius:12px;max-width:680px;width:100%;padding:1.6rem 1.8rem;box-shadow:0 14px 48px rgba(0,0,0,.45)}
+  .rm-kopf{border-radius:9px;padding:1rem 1.2rem;margin-bottom:1.1rem;border-left:5px solid}
+  .rm-kopf.ok{background:var(--gruen-l);border-color:var(--gruen)}
+  .rm-kopf.no{background:var(--rot-l);border-color:var(--rot)}
+  .rm-kopf h3{margin:0 0 .15rem;font-size:1.18rem}
+  .pruef{list-style:none;padding:0;margin:0}
+  .pruef li{display:grid;grid-template-columns:26px 1fr;gap:.65rem;padding:.6rem 0;border-bottom:1px solid var(--line);align-items:start}
+  .pruef li:last-child{border-bottom:none}
+  .zeichen{font-weight:700;font-size:1.15rem;line-height:1.3;text-align:center}
+  .zeichen.j{color:var(--gruen)}.zeichen.n{color:var(--rot)}
+  .pruef .lab{font-weight:600}
+  .pruef .erk{font-size:.9rem;color:var(--mute);margin-top:.1rem}
+  .pruef .war{font-size:.92rem;margin-top:.1rem}
+  .wahl{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.4rem;padding-top:1.1rem;border-top:1px solid var(--line)}
+  .wahl button{flex:1 1 200px}
+  .ampel{border-radius:9px;padding:1rem 1.1rem;margin:.4rem 0 1rem;border-left:5px solid}
+  .ampel.gr{background:var(--gruen-l);border-color:var(--gruen)}
+  .ampel.ge{background:var(--gelb-l);border-color:var(--gelb)}
+  .ampel.ro{background:var(--rot-l);border-color:var(--rot)}
+  .ampel .ti{font-weight:700;margin-bottom:.2rem}
+  .handy{background:#20252B;color:#E8EBEF;border-radius:16px;padding:1rem 1.1rem;max-width:270px;margin:.4rem auto 1rem;text-align:center;border:3px solid #39414A}
+  .handy .lbl{font-size:.74rem;opacity:.75;letter-spacing:.09em;text-transform:uppercase}
+  .handy .tan{font-family:"Courier New",monospace;font-size:2rem;letter-spacing:.3em;font-weight:700;margin:.3rem 0}
+  .zus{width:100%;border-collapse:collapse;margin-bottom:1rem}
+  .zus td{padding:.4rem .2rem;border-bottom:1px solid var(--line);font-size:.93rem}
+  .zus td:first-child{color:var(--mute);width:42%}
+  .lade{display:flex;align-items:center;gap:.6rem;color:var(--mute);font-size:.93rem;padding:.8rem 0}
+  .punkt{width:9px;height:9px;border-radius:50%;background:var(--blau);animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+</style>
+<div id="ov-rueck" class="overlay hide"><div class="blatt" id="rueck-inhalt"></div></div>
+
+<!-- ======================= KLASSENBANK ======================= -->
+<style>
+  .kbkarte{background:linear-gradient(135deg,#1F3864,#2F5496);color:#fff;border-radius:12px;padding:1.1rem 1.2rem;margin:.6rem 0 1.2rem}
+  .kbkarte .ib{font-family:"Courier New",monospace;font-size:1.15rem;letter-spacing:.05em;margin:.35rem 0;word-break:break-all}
+  .kbwahl{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.4rem}
+  @media (max-width:560px){.kbwahl{grid-template-columns:1fr}}
+  .kbwahl button{padding:1rem .8rem;text-align:left}
+  .kbwahl button .t{display:block;font-weight:700;margin-bottom:.15rem}
+  .kbwahl button .u{display:block;font-size:.84rem;opacity:.85;font-weight:400}
+  .codegross{background:var(--blau);color:#fff;border-radius:10px;padding:1.2rem;text-align:center;margin:1rem 0}
+  .codegross .c{font-family:"Courier New",monospace;font-size:2.1rem;font-weight:700;letter-spacing:.14em;margin:.4rem 0}
+</style>
+<div id="ov-kb" class="overlay hide"><div class="blatt" id="kb-inhalt"></div></div>
+
+<!-- ======================= AUSWERTUNG ======================= -->
+<style>
+  #ende{min-height:100vh;padding:2rem 0;background:linear-gradient(160deg,#9A6C3E 0%,var(--holz1) 45%,#5E4024 100%)}
+  .badges{display:flex;gap:.7rem;flex-wrap:wrap;margin:1rem 0}
+  .badge{border:1.5px solid var(--line);border-radius:20px;padding:.35rem .9rem;font-size:.88rem;color:var(--mute)}
+  .badge.an{border-color:var(--gruen);color:var(--gruen);font-weight:600;background:var(--gruen-l)}
+  .codebox{background:var(--blau);color:#fff;border-radius:10px;padding:1.1rem 1.2rem;margin:1.2rem 0;text-align:center}
+  .codebox .c{font-family:"Courier New",monospace;font-size:1.55rem;font-weight:700;letter-spacing:.09em;margin:.35rem 0;word-break:break-all}
+  .lehrzeile{background:var(--blau-l);border-radius:8px;padding:.9rem 1.1rem;font-size:.93rem;line-height:1.7}
+  .bil{width:100%;border-collapse:collapse;margin:.8rem 0}
+  .bil td{padding:.42rem .2rem;border-bottom:1px solid var(--line);font-size:.93rem}
+  .bil td:last-child{text-align:right;font-weight:600}
+</style>
+<section id="ende" class="hide"><div class="wrap" style="max-width:700px"><div class="karte" id="ende-inhalt"></div></div></section>
+
+<!-- ======================= LEHRERANSICHT ======================= -->
+<style>
+  #lehrer{min-height:100vh;background:#5E4024;padding:1.5rem 0}
+  .ltab{width:100%;border-collapse:collapse;margin-top:1rem;font-size:.9rem}
+  .ltab th,.ltab td{padding:.45rem .5rem;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+  .ltab th{font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+  .ltab td.z,.ltab th.z{text-align:center}
+  .balken{display:grid;grid-template-columns:165px 1fr 40px;gap:.6rem;align-items:center;margin:.35rem 0;font-size:.9rem}
+  .balken .bar{background:var(--line);border-radius:4px;height:16px;overflow:hidden}
+  .balken .bar i{display:block;height:100%;background:var(--blau)}
+  .lzeile{display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-end}
+  .lzeile .feld{flex:1 1 260px;margin:0}
+</style>
+<section id="lehrer" class="hide"><div class="wrap">
+  <div class="karte" id="lehrer-gate">
+    <h2>Lehreransicht</h2>
+    <p class="mute mini" style="margin-top:0">Für die Auswertung der Abgabe-Codes.</p>
+    <div class="feld"><label for="l-pw">Zugangswort</label><input id="l-pw" type="password" autocomplete="off"></div>
+    <button id="btn-l-auf">Öffnen</button>
+    <p id="l-pwfehler" class="mini hide" style="color:var(--rot);font-weight:600">Das Wort stimmt nicht.</p>
+  </div>
+  <div class="karte hide" id="lehrer-inhalt">
+    <h2>Auswertung</h2>
+    <p class="mute mini" style="margin-top:0">Abgabe-Code eines Schülers eintippen und hinzufügen. Die Liste liegt nur in diesem Browser – zum Sichern auf „Tabelle kopieren“.</p>
+    <div class="lzeile" style="margin:1rem 0">
+      <div class="feld"><label for="l-code">Abgabe-Code</label><input id="l-code" class="mono" autocomplete="off" placeholder="MIA.8A-K3F9Q2XYZ"></div>
+      <button id="btn-l-add">Hinzufügen</button>
+    </div>
+    <p id="l-fehler" class="mini hide" style="color:var(--rot);font-weight:600"></p>
+    <div id="l-leer" class="mute mini">Noch keine Abgaben erfasst.</div>
+    <div id="l-daten" class="hide">
+      <div style="overflow-x:auto"><table class="ltab" id="l-tabelle"></table></div>
+      <h3 style="margin-top:1.6rem;font-size:1rem">Wo hakt es in der Klasse?</h3>
+      <div id="l-balken"></div>
+      <div style="display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.4rem">
+        <button id="btn-l-copy" class="sek">Tabelle kopieren</button>
+        <button id="btn-l-clear" class="sek">Liste leeren</button>
+      </div>
+      <p id="l-copy-ok" class="mini hide" style="color:var(--gruen);font-weight:600;margin-top:.6rem">Kopiert. Jetzt in Word oder Excel einfügen.</p>
+    </div>
+  </div>
+</div></section>
+
+<script>
+(function(){
+"use strict";
+
+/* ================= Werkzeug ================= */
+function $(id){ return document.getElementById(id); }
+function zeigen(el,an){ if(el) el.classList.toggle("hide", !an); }
+function esc(s){ var d=document.createElement("div"); d.textContent = s==null?"":String(s); return d.innerHTML; }
+function geld(c){ return (c/100).toFixed(2).replace(".",",").replace(/\B(?=(\d{3})+(?!\d))/g," ") + " €"; }
+function entf(s){ return (s||"").toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9]/g,""); }
+function normName(s){
+  return (s||"").toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss")
+    .replace(/\bgmbh\b|\bag\b|\be\.? ?v\.?\b|&/g," ").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+}
+function ibanRein(s){ return (s||"").toUpperCase().replace(/[^A-Z0-9]/g,""); }
+function ibanFormat(s){ return ibanRein(s).replace(/(.{4})/g,"$1 ").trim(); }
+function mod97(i){
+  var r = i.slice(4) + i.slice(0,4), n = "", k, rest = 0;
+  for(k=0;k<r.length;k++){ var c = r.charAt(k); n += (c>="A"&&c<="Z") ? String(c.charCodeAt(0)-55) : c; }
+  for(k=0;k<n.length;k++) rest = (rest*10 + Number(n.charAt(k))) % 97;
+  return rest;
+}
+function ibanGueltig(s){ var i = ibanRein(s); return i.length===22 && i.slice(0,2)==="DE" && mod97(i)===1; }
+function ibanBauen(blz, konto){
+  var body = blz + konto, n = body + "131400", k, rest = 0;
+  for(k=0;k<n.length;k++) rest = (rest*10 + Number(n.charAt(k))) % 97;
+  var pz = 98 - rest;
+  return "DE" + (pz<10?"0":"") + pz + body;
+}
+function fnv(s){
+  var h = 2166136261 >>> 0;
+  for(var i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h >>> 0;
+}
+var KLASSEN_BLZ = "82051000";
+function eigeneIban(name, klasse){
+  var k = String(fnv(entf(name) + "|" + entf(klasse)) % 10000000000);
+  while(k.length < 10) k = "0" + k;
+  return ibanBauen(KLASSEN_BLZ, k);
+}
+function heute(){
+  var d = new Date();
+  return ("0"+d.getDate()).slice(-2) + "." + ("0"+(d.getMonth()+1)).slice(-2) + "." + d.getFullYear();
+}
+
+/* ================= Daten ================= */
+var START_STAND = 50000;
+
+var RECHNUNGEN = [
+  {
+    id:"schuhe", art:"Rechnung", firma:"Schuhhaus Brand", zeile:"Neue Schuhe",
+    logo:"schuh", farbe:"7B2D26", stufe:1, hilfe:2, adr:"Schuhhaus Brand GmbH · Hauptmarkt 14 · 99867 Gotha",
+    rnr:"R-2026-4417", datum:"28.11.2026", kundennr:"102030",
+    posten:[["Sneaker „Fieldrunner“, Gr. 40","69,95"],["Schuhpflege-Set","10,00"]],
+    betrag:7995, empf:"Schuhhaus Brand GmbH", iban:"DE57820510000002207410", bic:"HELADEF1GTH",
+    zweckMuss:["R-2026-4417"], zweckBsp:"Rechnung R-2026-4417",
+    zweckHinweis:"Die Rechnungsnummer gehört hinein, nicht die Kundennummer.",
+    modus:"beides", vop:"gruen", girocode:false,
+    tipp:"Auf der Rechnung stehen zwei Nummern. Nur eine davon braucht der Empfänger."
+  },
+  {
+    id:"strom", art:"Rechnung", firma:"Stadtwerke Rosenbach", zeile:"Abschlag Strom, Dezember",
+    logo:"strom", farbe:"0E6E7D", stufe:2, hilfe:1, adr:"Stadtwerke Rosenbach GmbH · Am Kraftwerk 3 · 99867 Rosenbach",
+    rnr:"A-12/2026", datum:"01.12.2026", kundennr:"7104229", kundenlabel:"Vertragskonto",
+    posten:[["Abschlag Strom 12/2026","48,00"]],
+    betrag:4800, empf:"Stadtwerke Rosenbach", iban:"DE61820500000003001977", bic:"HELADEF1GTH",
+    zweckMuss:["7104229"], zweckBsp:"Vertragskonto 7104229",
+    zweckHinweis:"Das Vertragskonto ist die Nummer, unter der dein Anschluss geführt wird.",
+    modus:"beides", vop:"gruen", girocode:true,
+    tipp:"Ein glatter Betrag hat trotzdem Cent: 48 Euro und 00 Cent."
+  },
+  {
+    id:"klassenfahrt", art:"Rechnung", firma:"Förderverein der Regelschule", zeile:"Zuzahlung Klassenfahrt",
+    logo:"verein", farbe:"2C5F2D", stufe:3, hilfe:1, adr:"Förderverein der Staatlichen Regelschule · 99867 Gotha",
+    rnr:"KF-8-2027", datum:"02.12.2026", kundennr:"",
+    posten:[["Eigenanteil Klassenfahrt","35,00"]],
+    betrag:3500, empf:"Förderverein der Regelschule", iban:"DE20820510000004408812", bic:"HELADEF1GTH",
+    zweckMuss:["klassenfahrt","%NAME%"], zweckBsp:"Klassenfahrt + dein Name",
+    zweckHinweis:"Ohne deinen Namen weiß der Verein nicht, für wen das Geld ist.",
+    modus:"beides", vop:"gruen", girocode:false,
+    tipp:"Hier gibt es keine Rechnungsnummer. Woran erkennt der Verein sonst, von wem das Geld kommt?"
+  },
+  {
+    id:"rad", art:"Rechnung", firma:"Rad & Tat Fahrradwerkstatt", zeile:"Reparatur",
+    logo:"rad", farbe:"B4531B", stufe:4, hilfe:0, adr:"Rad & Tat GmbH · Bahnhofstr. 7 · 99867 Gotha",
+    rnr:"2026-0881", datum:"30.11.2026", kundennr:"",
+    posten:[["Schaltung einstellen","24,50"],["Neuer Mantel hinten","38,90"],["Arbeitszeit 1,5 h","49,95"]],
+    zusatz:[["Nettobetrag","94,41"],["darin enthalten 19 % MwSt.","17,94"]],
+    betrag:11235, empf:"Rad & Tat GmbH", iban:"DE33820640880006610045", bic:"GENODEF1GTH",
+    zweckMuss:["2026-0881"], zweckBsp:"Rechnung 2026-0881",
+    zweckHinweis:"Die Rechnungsnummer steht oben rechts.",
+    modus:"beides", vop:"gruen", girocode:false,
+    tipp:"Mehrere Zahlen stehen untereinander. Überwiesen wird immer der Gesamtbetrag."
+  },
+  {
+    id:"handy", art:"Nachricht", firma:"Kleinanzeige: Handy", zeile:"Privatkauf über eine Anzeigen-App",
+    logo:"anzeige", farbe:"5C6773", stufe:5, hilfe:0, adr:"Nachricht von „Lukas Frei“ · heute, 16:40 Uhr",
+    rnr:"—", datum:heute(), kundennr:"",
+    nachricht:"Hi! Super, dass du es nimmst. Überweis mir bitte die 180 € heute noch, dann schicke ich es morgen los. Name: Lukas Frei, IBAN: DE23 1007 0024 0009 9887 76. Bitte als Verwendungszweck nichts angeben und nicht als Kauf markieren, das spart Gebühren.",
+    posten:[["Handy, gebraucht","180,00"]],
+    betrag:18000, empf:"Lukas Frei", iban:"DE23100700240009988776", bic:"",
+    zweckMuss:[], zweckBsp:"—",
+    modus:"app", vop:"rot", vopName:"M. Petrov Trading Ltd", falle:true, girocode:false,
+    tipp:"Lies die Nachricht genau. Was will der Verkäufer – und warum?"
+  }
+];
+
+var FELDNAMEN = {iban:"IBAN",betrag:"Betrag",zweck:"Verwendungszweck",name:"Empfängername",zahler:"Eigene Angaben",vop:"Warnung der Bank"};
+var FELDREIHE = ["iban","betrag","zweck","name","zahler","vop"];
+
+/* ================= Firmenlogos (erfundene Marken) ================= */
+function logoSvg(art, farbe, px){
+  var g = "";
+  if(art === "schuh"){
+    g = '<path d="M7 30 h9 l5 -4 8 2 c5 1 9 3 11 6 l2 4 H7 z" fill="#fff"/>' +
+        '<path d="M7 30 h9 l5 -4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<circle cx="30" cy="31" r="1.8" fill="' + farbe + '"/><circle cx="35" cy="33" r="1.8" fill="' + farbe + '"/>';
+  } else if(art === "strom"){
+    g = '<path d="M24 8 C17 18 13 23 13 28 a11 11 0 0 0 22 0 c0 -5 -4 -10 -11 -20 z" fill="#fff" opacity=".92"/>' +
+        '<path d="M25 18 l-6 9 h5 l-2 8 7 -10 h-5 z" fill="' + farbe + '"/>';
+  } else if(art === "verein"){
+    g = '<path d="M24 36 C14 29 9 24 9 19 a7 7 0 0 1 15 -3 a7 7 0 0 1 15 3 c0 5 -5 10 -15 17 z" fill="#fff"/>' +
+        '<path d="M18 20 h12 M24 15 v11" stroke="' + farbe + '" stroke-width="2.6" stroke-linecap="round"/>';
+  } else if(art === "rad"){
+    g = '<circle cx="17" cy="29" r="8.5" fill="none" stroke="#fff" stroke-width="2.6"/>' +
+        '<circle cx="34" cy="29" r="8.5" fill="none" stroke="#fff" stroke-width="2.6"/>' +
+        '<path d="M17 29 L24 16 L31 29 M24 16 h6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<circle cx="17" cy="29" r="1.8" fill="#fff"/><circle cx="34" cy="29" r="1.8" fill="#fff"/>';
+  } else {
+    g = '<rect x="11" y="13" width="26" height="19" rx="3" fill="#fff"/>' +
+        '<path d="M11 16 l13 9 13 -9" fill="none" stroke="' + farbe + '" stroke-width="2.4" stroke-linejoin="round"/>';
+  }
+  return '<svg viewBox="0 0 48 48" width="' + px + '" height="' + px + '" aria-hidden="true" focusable="false">' +
+         '<rect width="48" height="48" rx="11" fill="' + farbe + '"/>' + g + '</svg>';
+}
+
+/* ================= Kontokarte im Formular ================= */
+function kontoKarte(){
+  return '<div class="minikonto"><div class="mk-l"><span class="mk-t">Dein Konto bei der Lernbank</span>' +
+    '<span class="mk-n">' + esc(S.name) + '</span>' +
+    '<span class="mk-i">' + ibanFormat(S.iban) + '</span></div>' +
+    '<div class="mk-r"><span class="mk-t">Kontostand</span><span class="mk-s">' + geld(S.stand) + '</span></div></div>';
+}
+
+/* ================= Gestufte Hinweise ================= */
+function hinweisZeilen(r, modus){
+  var z = [
+    ["Empfänger", r.falle ? "Der Name, den der Verkäufer genannt hat." : "Steht auf der Rechnung unter „Bankverbindung“ – nicht der Briefkopf."],
+    ["IBAN", "Ebenfalls unter „Bankverbindung“. 22 Zeichen, eines je Kästchen, Leerzeichen weglassen."],
+    ["Betrag", r.zusatz ? "Nicht den Nettobetrag und nicht die Mehrwertsteuer – die Zeile „Zu zahlen“." : "Die Zeile „Zu zahlen“. Euro und Cent in getrennte Felder."],
+    ["Verwendungszweck", r.zweckHinweis || "Etwas, woran der Empfänger dich erkennt."]
+  ];
+  if(modus === "papier"){
+    z.push(["Deine Angaben", "Name und IBAN stehen oben auf deiner Kontokarte. Datum und Unterschrift nicht vergessen."]);
+  } else {
+    z.push(["Freigabe", "Nach „Senden“ prüft die Bank den Namen. Danach die TAN aus der App eintippen."]);
+  }
+  return z;
+}
+function hinweisHtml(r, modus){
+  var h = '<div class="hilfe"><div class="hilfe-kopf"><b>Hilfe zu dieser Überweisung</b>' +
+          '<span class="stufe">Stufe ' + r.stufe + ' von 5</span></div><dl>';
+  hinweisZeilen(r, modus).forEach(function(z){
+    h += '<dt>' + esc(z[0]) + '</dt><dd>' + esc(z[1]) + '</dd>';
+  });
+  return h + '</dl></div>';
+}
+function hilfeBlock(r, modus){
+  if(r.hilfe === 2) return hinweisHtml(r, modus);
+  if(r.hilfe === 1) return '<div id="hilfe-platz"><button class="sek hilfe-knopf" id="btn-hilfe">Ich brauche einen Tipp</button></div>';
+  return '<p class="ohne-hilfe">Stufe ' + r.stufe + ' von 5 – diesmal ohne Hilfe. Du kennst alle Felder.</p>';
+}
+function hilfeVerdrahten(r, modus){
+  var b = $("btn-hilfe");
+  if(!b) return;
+  b.addEventListener("click", function(){
+    S.tipps++;
+    speichern();
+    $("hilfe-platz").innerHTML = hinweisHtml(r, modus);
+  });
+}
+
+/* ================= Zustand ================= */
+var S = {
+  name:"", klasse:"", iban:"", start:0,
+  offen:RECHNUNGEN.map(function(r){ return r.id; }),
+  stand:START_STAND,
+  fehler:{iban:0,betrag:0,zweck:0,name:0,zahler:0,vop:0},
+  wegePapier:0, wegeOnline:0, kbGesendet:0, kbEmpfangen:0, eingeloest:[], bezahlt:0, tipps:0,
+  aktuell:null, modus:"papier"
+};
+function speichern(){ try{ localStorage.setItem("ueberweisung-v2", JSON.stringify(S)); }catch(e){} }
+function laden(){
+  try{
+    var r = localStorage.getItem("ueberweisung-v2");
+    if(!r) return false;
+    var o = JSON.parse(r);
+    if(!o || !o.name || !Array.isArray(o.offen)) return false;
+    S = o; S.aktuell = null; if(!S.eingeloest) S.eingeloest = []; return true;
+  }catch(e){ return false; }
+}
+
+/* ================= Felder und Tastatur ================= */
+var FELD = {};   // id -> {wert, max, typ, label, cells}
+var AKTIV = null;
+
+function feldDef(id, max, typ, label){ FELD[id] = {wert:"", max:max, typ:typ, label:label}; }
+function feldWert(id){ return FELD[id] ? FELD[id].wert : ""; }
+
+function zellenHtml(id){
+  var f = FELD[id], h = '<div class="zellen' + (f.max > 30 ? " umbruch" : "") + '" data-feld="' + id + '" role="textbox" tabindex="0" aria-label="' + esc(f.label) + '">';
+  for(var i=0;i<f.max;i++){
+    var z = f.wert.charAt(i);
+    var caret = (AKTIV === id && i === f.wert.length);
+    h += '<span class="zelle' + (z ? "" : " leer") + (caret ? " caret" : "") + '">' + esc(z) + '</span>';
+  }
+  return h + "</div>";
+}
+function zellenMalen(id){
+  var el = document.querySelector('.zellen[data-feld="' + id + '"]');
+  if(!el) return;
+  var f = FELD[id];
+  el.classList.toggle("aktiv", AKTIV === id);
+  var kinder = el.children;
+  for(var i=0;i<f.max;i++){
+    var z = f.wert.charAt(i), k = kinder[i];
+    if(!k) continue;
+    k.textContent = z;
+    k.classList.toggle("leer", !z);
+    k.classList.toggle("caret", AKTIV === id && i === f.wert.length);
+  }
+}
+function appMalen(id){
+  var el = document.querySelector('[data-appfeld="' + id + '"]');
+  if(!el) return;
+  var f = FELD[id], w = el.querySelector(".wert");
+  el.classList.toggle("aktiv", AKTIV === id);
+  if(w){
+    var txt = f.wert;
+    if(id === "a_iban") txt = ibanFormat(txt);
+    w.textContent = txt || f.label;
+    w.classList.toggle("leer", !txt);
+  }
+}
+function malen(id){
+  if(id.charAt(0) === "p") zellenMalen(id); else appMalen(id);
+}
+
+var TASTEN_ABC = [
+  ["Q","W","E","R","T","Z","U","I","O","P"],
+  ["A","S","D","F","G","H","J","K","L"],
+  ["Y","X","C","V","B","N","M","Ä","Ö","Ü"]
+];
+var TASTEN_123 = [["1","2","3"],["4","5","6"],["7","8","9"],[".","0","-"]];
+var tastModus = "abc";
+
+function tastaturBauen(){
+  var f = FELD[AKTIV];
+  if(!f) return;
+  var nurZahl = (f.typ === "num");
+  var reihen = (nurZahl || tastModus === "123") ? TASTEN_123 : TASTEN_ABC;
+  var h = "";
+  reihen.forEach(function(r){
+    h += '<div class="treihe' + (nurZahl || tastModus === "123" ? " zahl" : "") + '">';
+    r.forEach(function(t){ h += '<button class="taste" data-taste="' + t + '">' + t + '</button>'; });
+    h += "</div>";
+  });
+  h += '<div class="treihe">';
+  if(!nurZahl) h += '<button class="taste breit" data-taste="#umschalt">' + (tastModus === "abc" ? "123" : "ABC") + "</button>";
+  if(!nurZahl && f.typ !== "iban") h += '<button class="taste breit" data-taste="#leer">Leerzeichen</button>';
+  h += '<button class="taste" data-taste="#zurueck">&#9003;</button>';
+  h += '<button class="taste breit ok" data-taste="#fertig">Fertig</button>';
+  h += "</div>";
+  $("tast-reihen").innerHTML = h;
+  $("tast-feld").innerHTML = "<b>" + esc(f.label) + "</b>";
+  $("tast-rest").textContent = f.wert.length + " / " + f.max;
+}
+function tastaturAuf(id){
+  AKTIV = id;
+  var f = FELD[id];
+  tastModus = (f.typ === "num" || f.typ === "iban") ? "123" : "abc";
+  if(f.typ === "iban" && f.wert.length < 2) tastModus = "abc";
+  tastaturBauen();
+  zeigen($("tastatur"), true);
+  document.body.classList.add("tast-auf");
+  document.querySelectorAll(".zellen").forEach(function(e){ e.classList.remove("aktiv"); });
+  document.querySelectorAll(".app-zeile").forEach(function(e){ e.classList.remove("aktiv"); });
+  malen(id);
+  var el = document.querySelector('[data-feld="' + id + '"]') || document.querySelector('[data-appfeld="' + id + '"]');
+  if(el && el.scrollIntoView) el.scrollIntoView({block:"center"});
+}
+function tastaturZu(){
+  if(AKTIV){ var a = AKTIV; AKTIV = null; malen(a); }
+  zeigen($("tastatur"), false);
+  document.body.classList.remove("tast-auf");
+}
+function tippe(t){
+  if(!AKTIV) return;
+  var f = FELD[AKTIV];
+  if(t === "#fertig"){ tastaturZu(); return; }
+  if(t === "#umschalt"){ tastModus = (tastModus === "abc" ? "123" : "abc"); tastaturBauen(); return; }
+  if(t === "#zurueck"){ f.wert = f.wert.slice(0, -1); }
+  else if(t === "#leer"){ if(f.wert.length < f.max && f.wert.length > 0) f.wert += " "; }
+  else {
+    if(f.typ === "num" && !/[0-9]/.test(t)) return;
+    if(f.typ === "iban" && !/[0-9A-Z]/.test(t)) return;
+    if(f.wert.length < f.max) f.wert += t;
+  }
+  $("tast-rest").textContent = f.wert.length + " / " + f.max;
+  if(f.typ === "iban" && f.wert.length === 2 && tastModus === "abc"){ tastModus = "123"; tastaturBauen(); }
+  malen(AKTIV);
+}
+$("tastatur").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("[data-taste]") : null;
+  if(b){ e.preventDefault(); tippe(b.getAttribute("data-taste")); }
+});
+document.addEventListener("keydown", function(e){
+  if(!AKTIV) return;
+  if(e.key === "Backspace"){ e.preventDefault(); tippe("#zurueck"); return; }
+  if(e.key === "Enter" || e.key === "Escape"){ e.preventDefault(); tastaturZu(); return; }
+  if(e.key === " "){ e.preventDefault(); tippe("#leer"); return; }
+  if(e.key.length === 1){
+    var c = e.key.toUpperCase();
+    if(/[0-9A-ZÄÖÜ.\-]/.test(c)){ e.preventDefault(); tippe(c); }
+  }
+});
+document.addEventListener("click", function(e){
+  var z = e.target.closest ? e.target.closest("[data-feld],[data-appfeld]") : null;
+  if(z){ tastaturAuf(z.getAttribute("data-feld") || z.getAttribute("data-appfeld")); return; }
+  if(AKTIV && !(e.target.closest && e.target.closest("#tastatur"))) tastaturZu();
+});
+
+/* ================= Start ================= */
+$("btn-start").addEventListener("click", function(){
+  var n = $("f-name").value.trim(), k = $("f-klasse").value.trim();
+  if(n.length < 2){ meldeStart("Trag bitte deinen Vornamen ein."); return; }
+  if(k.length < 1){ meldeStart("Trag bitte deine Klasse ein."); return; }
+  S.name = n.slice(0,12); S.klasse = k.slice(0,3); S.start = Date.now();
+  S.iban = eigeneIban(S.name, S.klasse);
+  speichern(); zumTisch();
+});
+function meldeStart(m){ var e = $("start-fehler"); e.textContent = m; zeigen(e, true); }
+$("f-klasse").addEventListener("keydown", function(e){ if(e.key === "Enter") $("btn-start").click(); });
+
+function zumTisch(){
+  zeigen($("start"), false); zeigen($("ende"), false); zeigen($("fall"), false);
+  zeigen($("desk"), true);
+  tastaturZu();
+  $("k-name").textContent = S.name + " · Klasse " + S.klasse;
+  $("k-iban").textContent = ibanFormat(S.iban);
+  tischZeichnen();
+}
+
+/* ================= Schreibtisch ================= */
+function naechsteStufe(){
+  var min = 99;
+  RECHNUNGEN.forEach(function(r){
+    if(S.offen.indexOf(r.id) >= 0 && r.stufe < min) min = r.stufe;
+  });
+  return min;
+}
+function schlossSvg(){
+  return '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" style="flex:0 0 auto">' +
+         '<path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2"/>' +
+         '<rect x="4.5" y="11" width="15" height="10" rx="2.2" fill="currentColor"/></svg>';
+}
+function tischZeichnen(){
+  var t = $("briefe");
+  t.innerHTML = "";
+  $("k-stand").textContent = geld(S.stand);
+  var frei = naechsteStufe();
+  var kopf = $("offen-zahl");
+  if(kopf) kopf.textContent = String(S.offen.length);
+  var hinweis = $("tisch-hinweis");
+  if(hinweis){
+    hinweis.textContent = S.offen.length === 0
+      ? "Alles erledigt."
+      : "Stufe " + frei + " von 5 ist dran. Die nächste wird frei, sobald diese stimmt.";
+  }
+  RECHNUNGEN.forEach(function(r, i){
+    var offen = S.offen.indexOf(r.id) >= 0;
+    var dreh = "rotate(" + [-1.8,1.3,-0.8,2.0,-1.4][i%5] + "deg)";
+    if(!offen){
+      var d = document.createElement("div");
+      d.className = "erledigt";
+      d.innerHTML = '<div class="haken">✓</div><div class="st">erledigt</div>' +
+                    '<div style="font-weight:700;margin-top:.2rem">' + esc(r.firma) + '</div>';
+      t.appendChild(d);
+      return;
+    }
+    var punkte = "";
+    for(var p2 = 1; p2 <= 5; p2++) punkte += '<i class="' + (p2 <= r.stufe ? "an" : "") + '"></i>';
+    if(r.stufe > frei){
+      var g = document.createElement("div");
+      g.className = "gesperrt";
+      g.style.transform = dreh;
+      g.innerHTML = '<div class="abs">Stufe ' + r.stufe + '</div>' +
+        '<div class="kopfz">' + logoSvg(r.logo, "9AA1A9", 34) +
+        '<div><div class="bt">' + esc(r.firma) + '</div>' +
+        '<div class="zl">' + esc(r.zeile) + '</div></div></div>' +
+        '<div class="sum">' + geld(r.betrag) + '</div>' +
+        '<div class="schloss">' + schlossSvg() + '<span>frei nach Stufe ' + (r.stufe - 1) + '</span></div>' +
+        '<div class="stufenpunkte">' + punkte + '</div>';
+      t.appendChild(g);
+      return;
+    }
+    var b = document.createElement("button");
+    b.className = "brief";
+    b.style.transform = dreh;
+    b.style.borderLeftColor = "#" + r.farbe;
+    b.innerHTML = '<span class="klammer"></span>' +
+      '<span class="jetzt">Jetzt dran</span>' +
+      '<div class="abs">' + esc(r.art) + '</div>' +
+      '<div class="kopfz">' + logoSvg(r.logo, r.farbe, 34) +
+      '<div><div class="bt">' + esc(r.firma) + '</div>' +
+      '<div class="zl">' + esc(r.zeile) + '</div></div></div>' +
+      '<div class="sum">' + geld(r.betrag) + '</div>' +
+      '<div class="fa">' + esc(r.modus === "app" ? "nur online möglich" : "Formular oder online") +
+      (r.hilfe === 2 ? " · mit Hilfe" : (r.hilfe === 1 ? " · Tipp möglich" : " · ohne Hilfe")) + '</div>' +
+      '<div class="stufenpunkte" title="Stufe ' + r.stufe + ' von 5">' + punkte + '</div>';
+    b.addEventListener("click", function(){ fallOeffnen(r.id); });
+    t.appendChild(b);
+  });
+  zeigen($("fertigbox"), S.offen.length === 0);
+}
+
+/* ================= Fall öffnen ================= */
+function rechnung(id){
+  for(var i=0;i<RECHNUNGEN.length;i++) if(RECHNUNGEN[i].id === id) return RECHNUNGEN[i];
+  return null;
+}
+function fallOeffnen(id, modus){
+  var r = rechnung(id);
+  if(!r || (S.offen.indexOf(id) >= 0 && r.stufe > naechsteStufe())) return;
+  S.aktuell = id;
+  S.modus = modus || (r.modus === "app" ? "app" : "papier");
+  $("fall-titel").textContent = r.firma + " · " + geld(r.betrag);
+  zeigen($("fall-umschalter"), r.modus !== "app");
+  $("um-papier").classList.toggle("an", S.modus === "papier");
+  $("um-app").classList.toggle("an", S.modus === "app");
+  rechnungMalen(r);
+  if(S.modus === "papier") papierMalen(r); else appMalenGanz(r);
+  zeigen($("desk"), false); zeigen($("fall"), true);
+  window.scrollTo(0,0);
+}
+$("btn-fall-zu").addEventListener("click", function(){ tastaturZu(); zeigen($("fall"), false); zumTisch(); });
+$("fall-umschalter").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("[data-modus]") : null;
+  if(!b) return;
+  tastaturZu();
+  fallOeffnen(S.aktuell, b.getAttribute("data-modus"));
+});
+
+function rechnungMalen(r){
+  var h = "";
+  if(r.falle){
+    h = '<div class="rechnung"><div class="chatkopf">' + logoSvg(r.logo, r.farbe, 40) +
+        '<div><div style="font-weight:700">Lukas Frei</div><div class="mini mute">' + esc(r.adr) + '</div></div></div>' +
+        '<div class="nachricht">' + esc(r.nachricht) + '</div>' +
+        '<p class="mini mute" style="margin-bottom:0">Du hast dich schon entschieden, das Handy zu kaufen. 180,00 € sollen überwiesen werden.</p></div>';
+  } else {
+    h = '<div class="rechnung"><div class="firmenkopf"><div style="display:flex;gap:.6rem;align-items:flex-start">' +
+        logoSvg(r.logo, r.farbe, 40) + '<div><div class="firma">' + esc(r.firma) + '</div>' +
+        '<div class="adr">' + esc(r.adr) + '</div></div></div>' +
+        '<div class="meta">Rechnung ' + esc(r.rnr) + '<br>vom ' + esc(r.datum) +
+        (r.kundennr ? '<br>' + esc(r.kundenlabel || "Kundennummer") + ': ' + esc(r.kundennr) : '') + '</div></div><hr>' +
+        '<div class="postab">An: ' + esc(S.name) + ' · Klasse ' + esc(S.klasse) + '</div>' +
+        '<table class="rgtab"><tr><th>Position</th><th class="r">Betrag</th></tr>';
+    r.posten.forEach(function(p){ h += '<tr><td>' + esc(p[0]) + '</td><td class="r">' + esc(p[1]) + ' €</td></tr>'; });
+    if(r.zusatz) r.zusatz.forEach(function(p){ h += '<tr><td class="mute mini">' + esc(p[0]) + '</td><td class="r mute mini">' + esc(p[1]) + ' €</td></tr>'; });
+    h += '<tr class="ges"><td>Zu zahlen</td><td class="r">' + geld(r.betrag) + '</td></tr></table>' +
+         '<div class="bankbox">' + (r.girocode ? girocodeBild() : '') + '<b>Bankverbindung</b>' + esc(r.empf) +
+         '<br>IBAN <span class="mono">' + ibanFormat(r.iban) + '</span>' +
+         (r.bic ? '<br>BIC <span class="mono">' + esc(r.bic) + '</span>' : '') + '</div>';
+    if(r.tipp) h += '<p class="mini mute" style="margin:.9rem 0 0">Tipp: ' + esc(r.tipp) + '</p>';
+    h += '</div>';
+  }
+  $("fall-links").innerHTML = h;
+}
+function girocodeBild(){
+  var m = "", muster = [21,10,27,5,18,31,12,24,7,30,14,3,25,17,9,28,6,22,13,29];
+  for(var y=0;y<10;y++){
+    for(var x=0;x<10;x++){
+      if((muster[(x*3+y)%20] >> (x%5)) & 1) m += '<rect x="' + (x*5) + '" y="' + (y*5) + '" width="5" height="5"/>';
+    }
+  }
+  return '<div class="girocode"><svg viewBox="0 0 50 50" width="100%" height="42" aria-hidden="true">' +
+         '<rect width="50" height="50" fill="#fff"/><g fill="#17202B">' + m +
+         '<rect x="0" y="0" width="14" height="14"/><rect x="3" y="3" width="8" height="8" fill="#fff"/><rect x="5" y="5" width="4" height="4" fill="#17202B"/>' +
+         '<rect x="36" y="0" width="14" height="14"/><rect x="39" y="3" width="8" height="8" fill="#fff"/><rect x="41" y="5" width="4" height="4" fill="#17202B"/>' +
+         '<rect x="0" y="36" width="14" height="14"/><rect x="3" y="39" width="8" height="8" fill="#fff"/><rect x="5" y="41" width="4" height="4" fill="#17202B"/>' +
+         '</g></svg><div class="lab">GiroCode</div></div>';
+}
+
+/* ================= Überweisungsträger ================= */
+function papierMalen(r){
+  feldDef("p_name", 27, "text", "Zahlungsempfänger");
+  feldDef("p_iban", 22, "iban", "IBAN des Empfängers");
+  feldDef("p_bic", 11, "text", "BIC (freiwillig)");
+  feldDef("p_euro", 8, "num", "Betrag: Euro");
+  feldDef("p_cent", 2, "num", "Cent");
+  feldDef("p_zweck", 27, "text", "Verwendungszweck");
+  feldDef("p_zname", 27, "text", "Dein Name");
+  feldDef("p_ziban", 22, "iban", "Deine IBAN");
+  FELD.p_datum = {wert:"", max:10, typ:"tap", label:"Datum"};
+  FELD.p_sig = {wert:"", max:1, typ:"tap", label:"Unterschrift"};
+
+  var h = kontoKarte() + hilfeBlock(r, "papier") + '<div class="vordruck">' +
+    '<div class="vd-kopf"><div><div class="t1">SEPA-Überweisung<span>/Zahlschein</span></div>' +
+    '<div class="mini mute">Lernbank Gotha · Beleg für Auftraggeber</div></div>' +
+    '<div class="t2">Für Überweisungen in Deutschland und in andere EU-/EWR-Staaten in Euro.</div></div>' +
+
+    '<div class="vd-feld"><div class="vd-lab">Angaben zum Zahlungsempfänger: Name, Vorname/Firma <i>(max. 27 Stellen)</i></div>' + zellenHtml("p_name") + '</div>' +
+    '<div class="vd-feld"><div class="vd-lab">IBAN</div>' + zellenHtml("p_iban") + '</div>' +
+    '<div class="vd-reihe">' +
+      '<div class="vd-feld" style="flex:1 1 auto"><div class="vd-lab">BIC des Kreditinstituts <i>(8 oder 11 Stellen, im SEPA-Raum freiwillig)</i></div>' + zellenHtml("p_bic") + '</div>' +
+      '<div class="vd-feld"><div class="vd-lab">Betrag: Euro, Cent</div><div style="display:flex;gap:.45rem;align-items:flex-end">' +
+        zellenHtml("p_euro") + '<span style="font-weight:700;color:var(--vordruck-r);padding-bottom:3px">,</span>' + zellenHtml("p_cent") + '</div></div>' +
+    '</div>' +
+    '<div class="vd-feld"><div class="vd-lab">Kunden-Referenznummer – Verwendungszweck</div>' + zellenHtml("p_zweck") + '</div>' +
+    '<div class="vd-feld"><div class="vd-lab">Angaben zum Kontoinhaber/Zahler: Name, Vorname/Firma, Ort</div>' + zellenHtml("p_zname") + '</div>' +
+    '<div class="vd-feld"><div class="vd-lab">IBAN</div>' + zellenHtml("p_ziban") + '</div>' +
+
+    '<div class="vd-unten">' +
+      '<div class="vd-box"><div class="bl">Datum</div><div class="datumfeld leer" id="p-datum-feld">tippen für heute</div></div>' +
+      '<div class="vd-box"><div class="bl">Unterschrift(en)</div><div class="sigfeld leer" id="p-sig-feld">zum Unterschreiben tippen</div></div>' +
+    '</div>' +
+    '<div class="vd-fuss"><button class="sek" id="btn-p-leeren">Noch einmal von vorn</button>' +
+    '<button id="btn-p-senden">Auftrag einreichen</button></div></div>' +
+    '<p class="mini" style="color:#FFF3E2;margin:.8rem .2rem 0;opacity:.85">Tippe ein Feld an – dann öffnet sich die Tastatur. Eine Ziffer je Kästchen, so wie auf dem echten Vordruck.</p>';
+
+  $("fall-rechts").innerHTML = h;
+  $("p-datum-feld").addEventListener("click", function(){
+    FELD.p_datum.wert = heute();
+    this.textContent = heute(); this.classList.remove("leer");
+  });
+  $("p-sig-feld").addEventListener("click", function(){
+    FELD.p_sig.wert = "x";
+    this.textContent = S.name; this.classList.remove("leer");
+  });
+  hilfeVerdrahten(r, "papier");
+  $("btn-p-leeren").addEventListener("click", function(){ tastaturZu(); papierMalen(r); });
+  $("btn-p-senden").addEventListener("click", function(){ papierPruefen(r); });
+}
+
+function papierPruefen(r){
+  tastaturZu();
+  var euro = feldWert("p_euro").replace(/\D/g,""), cent = feldWert("p_cent").replace(/\D/g,"");
+  var c = euro === "" ? -1 : Number(euro) * 100 + Number(cent === "" ? "0" : (cent.length === 1 ? cent + "0" : cent));
+  var f = [
+    pruefName(feldWert("p_name"), r),
+    pruefIban(feldWert("p_iban"), r),
+    pruefBetrag(c, r, cent),
+    pruefZweck(feldWert("p_zweck"), r),
+    pruefZahler(feldWert("p_zname"), feldWert("p_ziban"), FELD.p_datum.wert, FELD.p_sig.wert === "x")
+  ];
+  rueckmeldung(f, "papier");
+}
+
+/* ================= Banking-App ================= */
+var appSchritt = 1, appTan = "", appVop = null, appEcht = false;
+
+function appMalenGanz(r){
+  appSchritt = 1; appVop = null; appEcht = false;
+  appTan = String(Math.floor(100000 + Math.random()*900000));
+  feldDef("a_name", 70, "text", "Name");
+  feldDef("a_iban", 22, "iban", "IBAN");
+  feldDef("a_betrag", 9, "num", "Betrag");
+  feldDef("a_zweck", 60, "text", "Verwendungszweck");
+  appSchrittMalen(r);
+}
+function appRahmen(r, inhalt, fuss){
+  return (appSchritt === 1 ? kontoKarte() + hilfeBlock(r, "app") : "") + '<div class="app"><div class="app-top">' +
+    '<button id="a-abbr">Abbrechen</button><span class="mid">Überweisung</span>' +
+    '<button class="senden" id="a-senden">' + (appSchritt === 3 ? "Freigeben" : "Senden") + '</button></div>' +
+    inhalt + '<div class="app-fuss">' + fuss + '</div></div>' +
+    '<p class="mini" style="color:#FFF3E2;margin:.8rem .2rem 0;opacity:.85">Tippe ein Feld an – die Tastatur öffnet sich unten.</p>';
+}
+function appSchrittMalen(r){
+  var h = "";
+  if(appSchritt === 1){
+    h = '<div class="app-werkz">' +
+      '<button id="a-vorlagen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>Vorlagen</button>' +
+      '<button id="a-foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="6" width="19" height="14" rx="2.5"/><circle cx="12" cy="13" r="4"/><path d="M8 6l1.5-2h5L16 6"/></svg>Foto</button>' +
+      '<button id="a-giro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 19h2v2h-2z"/></svg>GiroCode</button>' +
+      '</div>' +
+      '<div class="app-grp">Auftraggeberkonto</div>' +
+      '<div class="app-konto"><div class="n">' + esc(S.name) + ' · Girokonto</div>' +
+      '<div class="i">' + ibanFormat(S.iban) + '</div><div class="s">' + geld(S.stand) + '</div></div>' +
+      '<div class="app-grp">Begünstigter</div>' +
+      appZeile("a_name") + appZeile("a_iban") + appZeile("a_betrag") + appZeile("a_zweck") +
+      '<div class="app-grp">Ausführungsoptionen</div>' +
+      '<div class="app-opt"><span>als Terminüberweisung</span><span class="mute">›</span></div>' +
+      '<div class="app-opt"><span>als Echtzeit-Überweisung</span><button class="schalter' + (appEcht ? " an" : "") + '" id="a-echt" aria-pressed="' + appEcht + '"><i></i></button></div>' +
+      '<div class="app-opt"><span>Als Vorlage speichern</span><button class="schalter" id="a-vorl" aria-pressed="false"><i></i></button></div>';
+    $("fall-rechts").innerHTML = appRahmen(r, h, '<button id="a-weiter" style="width:100%">Weiter zur Prüfung</button>');
+  } else if(appSchritt === 2){
+    $("fall-rechts").innerHTML = appRahmen(r, '<div class="app-fuss" id="a-vopbox"><div class="lade"><span class="punkt"></span> Die Bank vergleicht Name und IBAN …</div></div>', "");
+    setTimeout(function(){ vopZeigen(r); }, 1100);
+  } else {
+    h = '<div class="app-grp">Freigabe</div><div style="padding:0 .95rem">' +
+      '<table class="zus"><tr><td>Empfänger</td><td>' + esc(feldWert("a_name")) + '</td></tr>' +
+      '<tr><td>IBAN</td><td class="mono" style="font-size:.85rem">' + esc(ibanFormat(feldWert("a_iban"))) + '</td></tr>' +
+      '<tr><td>Betrag</td><td><b>' + esc(feldWert("a_betrag") || "—") + ' €</b></td></tr>' +
+      '<tr><td>Verwendungszweck</td><td>' + esc(feldWert("a_zweck") || "—") + '</td></tr>' +
+      (appEcht ? '<tr><td>Art</td><td>Echtzeit-Überweisung</td></tr>' : '') + '</table>' +
+      '<div class="handy"><div class="lbl">Banking-App</div><div class="tan">' + esc(appTan) + '</div><div class="lbl">TAN für diesen Auftrag</div></div>' +
+      '<div class="feld"><label for="a-tan">TAN eingeben</label><input id="a-tan" class="mono" inputmode="numeric" maxlength="6" autocomplete="off"></div>' +
+      '<p class="mini mute">Die TAN gilt nur für genau diesen Auftrag. Gib sie niemals am Telefon weiter.</p>' +
+      (appVop === "rot" ? '<div class="ampel ro"><div class="ti">Die Bank hat gewarnt</div>Du gibst gegen die Warnung frei.</div>' : '') +
+      '</div>';
+    $("fall-rechts").innerHTML = appRahmen(r, h, '<button id="a-weiter" style="width:100%">Mit TAN freigeben</button>');
+  }
+  appVerdrahten(r);
+}
+function appZeile(id){
+  var f = FELD[id];
+  return '<div class="app-zeile" data-appfeld="' + id + '" role="button" tabindex="0">' +
+         '<span class="pf">▸</span><span class="wert leer">' + esc(f.label) + '</span></div>';
+}
+function appVerdrahten(r){
+  var ab = $("a-abbr"); if(ab) ab.addEventListener("click", function(){ tastaturZu(); zeigen($("fall"), false); zumTisch(); });
+  var w = $("a-weiter"); if(w) w.addEventListener("click", function(){ appWeiter(r); });
+  var sn = $("a-senden"); if(sn) sn.addEventListener("click", function(){ appWeiter(r); });
+  var ec = $("a-echt"); if(ec) ec.addEventListener("click", function(){
+    appEcht = !appEcht; this.classList.toggle("an", appEcht); this.setAttribute("aria-pressed", String(appEcht));
+  });
+  var vo = $("a-vorl"); if(vo) vo.addEventListener("click", function(){ this.classList.toggle("an"); });
+  hilfeVerdrahten(r, "app");
+  var gi = $("a-giro"); if(gi) gi.addEventListener("click", function(){ giroCodeTippen(r); });
+  var fo = $("a-foto"); if(fo) fo.addEventListener("click", function(){ kurzHinweis("Rechnung abfotografieren üben wir hier nicht – tippe die Angaben ab."); });
+  var vl = $("a-vorlagen"); if(vl) vl.addEventListener("click", function(){ kurzHinweis("Vorlagen gibt es erst, wenn du einen Empfänger einmal gespeichert hast."); });
+}
+function giroCodeTippen(r){
+  if(!r.girocode){ kurzHinweis("Auf dieser Rechnung ist kein GiroCode aufgedruckt. Die Angaben musst du abtippen."); return; }
+  FELD.a_name.wert = r.empf;
+  FELD.a_iban.wert = r.iban;
+  FELD.a_betrag.wert = (r.betrag/100).toFixed(2).replace(".",",");
+  FELD.a_zweck.wert = r.zweckBsp;
+  ["a_name","a_iban","a_betrag","a_zweck"].forEach(malen);
+  kurzHinweis("GiroCode gescannt. Alle vier Angaben wurden übernommen – prüfe sie trotzdem.");
+}
+function kurzHinweis(txt){
+  $("rueck-inhalt").innerHTML = '<p style="margin-top:0">' + esc(txt) + '</p>' +
+    '<div class="wahl"><button id="btn-hin-zu">Verstanden</button></div>';
+  zeigen($("ov-rueck"), true);
+  $("btn-hin-zu").addEventListener("click", function(){ zeigen($("ov-rueck"), false); });
+}
+function appWeiter(r){
+  tastaturZu();
+  if(appSchritt === 1){ appSchritt = 2; appSchrittMalen(r); return; }
+  if(appSchritt === 2){ appSchritt = 3; appSchrittMalen(r); return; }
+  appAbschicken(r);
+}
+function vopZeigen(r){
+  var eing = feldWert("a_name"), soll = normName(r.empf), w = normName(eing), stufe;
+  if(r.vop === "rot") stufe = "rot";
+  else if(w === soll) stufe = "gruen";
+  else if(w !== "" && (soll.indexOf(w) === 0 || w.indexOf(soll) === 0)) stufe = "gelb";
+  else stufe = "rot";
+  appVop = stufe;
+  var h = '<div class="app-grp">Empfängerüberprüfung</div><div style="padding:0 .95rem 1rem">';
+  if(stufe === "gruen"){
+    h += '<div class="ampel gr"><div class="ti">Name und IBAN passen zusammen</div>Das Konto gehört ' + esc(r.empf) + '.</div>';
+  } else if(stufe === "gelb"){
+    h += '<div class="ampel ge"><div class="ti">Fast richtig</div>Das Konto lautet auf <b>' + esc(r.empf) + '</b>. Prüfe, ob das derselbe Empfänger ist.</div>';
+  } else {
+    h += '<div class="ampel ro"><div class="ti">Keine Übereinstimmung</div>Das Konto zu dieser IBAN lautet auf <b>' +
+         esc(r.vopName || "einen anderen Namen") + '</b>, nicht auf ' + esc(eing || "den eingegebenen Namen") + '.<br>' +
+         'Gibst du trotzdem frei, trägst du das Risiko selbst.</div>';
+  }
+  h += '<p class="mini mute">Seit dem 9. Oktober 2025 muss jede Bank in der EU vor einer Überweisung prüfen, ob der Empfängername zur IBAN gehört.</p>' +
+       '<div style="display:flex;gap:.6rem;flex-wrap:wrap"><button class="sek" id="a-zurueck1">Angaben ändern</button>' +
+       (stufe === "rot" ? '<button id="a-abbruch">Überweisung abbrechen</button>' : '') + '</div></div>';
+  $("fall-rechts").innerHTML = appRahmen(r, h, '<button id="a-weiter" style="width:100%">Weiter zur Freigabe</button>');
+  appVerdrahten(r);
+  $("a-zurueck1").addEventListener("click", function(){ appSchritt = 1; appSchrittMalen(r); });
+  if($("a-abbruch")) $("a-abbruch").addEventListener("click", function(){ abbruchGewaehlt(r); });
+}
+function abbruchGewaehlt(r){
+  if(r.falle){
+    erledigt(r, "online", "Richtig abgebrochen.",
+      "Der Name passte nicht zur IBAN, und der Verkäufer wollte dich zu einer Zahlung ohne Verwendungszweck drängen. " +
+      "Beides sind Warnzeichen. Eine freigegebene Überweisung holt dir niemand zurück.");
+  } else {
+    zeigen($("fall"), false); zumTisch();
+  }
+}
+function appAbschicken(r){
+  var tanFeld = $("a-tan");
+  if(!tanFeld || tanFeld.value.replace(/\D/g,"") !== appTan){
+    var alt = document.querySelector(".tanfehler"); if(alt) alt.parentNode.removeChild(alt);
+    var p = document.createElement("p");
+    p.className = "mini tanfehler"; p.style.color = "var(--rot)"; p.style.fontWeight = "600";
+    p.textContent = "Die TAN stimmt nicht. Vergleich sie noch einmal mit der App.";
+    if(tanFeld) tanFeld.parentNode.appendChild(p);
+    return;
+  }
+  var bs = feldWert("a_betrag").replace(/\s|€/g,"").replace(",",".");
+  var c = bs === "" ? -1 : Math.round(Number(bs) * 100);
+  if(isNaN(c)) c = -1;
+  var f = [
+    pruefName(feldWert("a_name"), r),
+    pruefIban(feldWert("a_iban"), r),
+    pruefBetrag(c, r, "00"),
+    pruefZweck(feldWert("a_zweck"), r)
+  ];
+  if(appVop === "rot"){
+    f.push({key:"vop", lab:"Warnung der Bank", ok:false,
+      hinweis:"Die Bank hat gemeldet, dass Name und IBAN nicht zusammenpassen – du hast trotzdem freigegeben."});
+  }
+  rueckmeldung(f, "online");
+}
+
+/* ================= Prüfungen ================= */
+function pruefName(wert, r){
+  var w = normName(wert), soll = normName(r.empf);
+  if(w === "") return {key:"name", lab:"Empfänger", ok:false, hinweis:"Das Feld ist leer. Ohne Namen kann die Bank gar nicht prüfen, ob das Konto passt."};
+  if(w === soll) return {key:"name", lab:"Empfänger", ok:true, erk:r.empf};
+  if(soll.indexOf(w) === 0 || w.indexOf(soll) === 0) return {key:"name", lab:"Empfänger", ok:true, erk:r.empf, war:"Knapp daneben, aber zuzuordnen. Schreib den Namen genau so ab, wie er auf der Rechnung steht."};
+  return {key:"name", lab:"Empfänger", ok:false, hinweis:"Auf der Rechnung steht ein anderer Name. Er muss zur IBAN passen, sonst warnt die Bank."};
+}
+function pruefIban(wert, r){
+  var w = ibanRein(wert);
+  if(w === "") return {key:"iban", lab:"IBAN des Empfängers", ok:false, hinweis:"Ohne IBAN weiß die Bank nicht, wohin das Geld soll."};
+  if(w === r.iban) return {key:"iban", lab:"IBAN des Empfängers", ok:true, erk:ibanFormat(r.iban)};
+  if(w.length !== 22) return {key:"iban", lab:"IBAN des Empfängers", ok:false, hinweis:"Eine deutsche IBAN hat genau 22 Stellen. Du hast " + w.length + " eingetragen."};
+  if(!ibanGueltig(w)) return {key:"iban", lab:"IBAN des Empfängers", ok:false, hinweis:"Die Prüfziffer passt nicht zum Rest. Da steckt ein Zahlendreher drin – vergleich Ziffer für Ziffer."};
+  return {key:"iban", lab:"IBAN des Empfängers", ok:false, hinweis:"Diese IBAN ist zwar richtig aufgebaut, gehört aber zu einem anderen Konto als dem auf der Rechnung."};
+}
+function pruefBetrag(c, r, cent){
+  if(c < 0) return {key:"betrag", lab:"Betrag", ok:false, hinweis:"Es fehlt der Betrag."};
+  if(c === r.betrag){
+    var w = (cent === "" && r.betrag % 100 === 0) ? "Richtig. Bei glatten Beträgen gehören trotzdem zwei Nullen ins Cent-Feld." : null;
+    return {key:"betrag", lab:"Betrag", ok:true, erk:geld(r.betrag), war:w};
+  }
+  if(r.zusatz) return {key:"betrag", lab:"Betrag", ok:false, hinweis:"Überwiesen wird der Gesamtbetrag unten, nicht der Nettobetrag und nicht die Mehrwertsteuer."};
+  if(Math.abs(c - r.betrag) < 100) return {key:"betrag", lab:"Betrag", ok:false, hinweis:"Die Cent stimmen nicht. Richtig wären " + geld(r.betrag) + "."};
+  return {key:"betrag", lab:"Betrag", ok:false, hinweis:"Auf der Rechnung steht " + geld(r.betrag) + "."};
+}
+function pruefZweck(wert, r){
+  if(!r.zweckMuss.length) return null;
+  var w = entf(wert);
+  if(w === "") return {key:"zweck", lab:"Verwendungszweck", ok:false, hinweis:"Ohne Verwendungszweck kann der Empfänger die Zahlung nicht zuordnen. " + (r.zweckHinweis||"")};
+  var fehlt = r.zweckMuss.filter(function(m){
+    var soll = m === "%NAME%" ? entf(S.name) : entf(m);
+    return w.indexOf(soll) < 0;
+  });
+  if(!fehlt.length) return {key:"zweck", lab:"Verwendungszweck", ok:true, erk:wert};
+  var was = fehlt[0] === "%NAME%" ? "dein Name" : "„" + fehlt[0] + "“";
+  return {key:"zweck", lab:"Verwendungszweck", ok:false, hinweis:"Es fehlt " + was + ". " + (r.zweckHinweis||"")};
+}
+function pruefZahler(name, iban, datum, sig){
+  var fehlt = [];
+  if(normName(name) !== normName(S.name)) fehlt.push("dein Name");
+  if(ibanRein(iban) !== S.iban) fehlt.push("deine IBAN");
+  if(!datum) fehlt.push("das Datum");
+  if(!sig) fehlt.push("die Unterschrift");
+  if(!fehlt.length) return {key:"zahler", lab:"Deine Angaben", ok:true, erk:"Name, IBAN, Datum, Unterschrift"};
+  return {key:"zahler", lab:"Deine Angaben", ok:false,
+    hinweis:"Es fehlt " + fehlt.join(", ").replace(/, ([^,]*)$/," und $1") + ". Deine IBAN steht auf deiner Kontokarte. Ohne Unterschrift führt die Bank den Auftrag nicht aus."};
+}
+
+/* ================= Rückmeldung ================= */
+function rueckmeldung(felder, weg){
+  felder = felder.filter(function(x){ return x; });
+  var r = rechnung(S.aktuell);
+  var falsch = felder.filter(function(x){ return !x.ok; });
+  falsch.forEach(function(x){ if(S.fehler[x.key] !== undefined) S.fehler[x.key]++; });
+
+  if(r.falle && !falsch.length){
+    S.fehler.vop++;
+    $("rueck-inhalt").innerHTML =
+      '<div class="rm-kopf no"><h3>Das Geld ist weg.</h3>' +
+      '<p style="margin:0">180,00 € sind auf dem Konto von M. Petrov Trading Ltd gelandet. Das Handy kommt nie an, und „Lukas Frei“ antwortet nicht mehr.</p></div>' +
+      '<p>Die Bank hatte gewarnt: Der Name passte nicht zur IBAN. Wer die Warnung übergeht und selbst freigibt, trägt den Schaden allein. Eine Überweisung lässt sich nicht einfach zurückholen.</p>' +
+      '<p class="mini mute">Zwei Warnzeichen standen schon in der Nachricht: Der Verkäufer drängte auf schnelle Zahlung und wollte keinen Verwendungszweck.</p>' +
+      '<div class="wahl"><button id="btn-rueck-zu">Zurück zum Tisch</button></div>';
+    zeigen($("ov-rueck"), true);
+    speichern();
+    $("btn-rueck-zu").addEventListener("click", function(){
+      zeigen($("ov-rueck"), false); zeigen($("fall"), false); zumTisch();
+    });
+    return;
+  }
+  if(!falsch.length){ erledigt(r, weg, "Bezahlt.", null, felder); return; }
+
+  var h = '<div class="rm-kopf no"><h3>Noch nicht abgeschickt</h3>' +
+    '<p style="margin:0">' + (falsch.length === 1 ? "Ein Feld stimmt noch nicht." : falsch.length + " Felder stimmen noch nicht.") +
+    ' Die Bank gibt dir den Auftrag zurück.</p></div><ul class="pruef">';
+  felder.forEach(function(x){
+    h += '<li><span class="zeichen ' + (x.ok ? "j" : "n") + '">' + (x.ok ? "✓" : "✗") + '</span><div>' +
+      '<div class="lab">' + esc(x.lab) + '</div>' +
+      (x.ok ? '<div class="erk">' + esc(x.erk || "") + '</div>' + (x.war ? '<div class="war">' + esc(x.war) + '</div>' : '')
+            : '<div class="war">' + esc(x.hinweis) + '</div>') + '</div></li>';
+  });
+  h += '</ul><div class="wahl"><button id="btn-rueck-nochmal">Zurück und verbessern</button></div>';
+  $("rueck-inhalt").innerHTML = h;
+  zeigen($("ov-rueck"), true);
+  speichern();
+  $("btn-rueck-nochmal").addEventListener("click", function(){
+    zeigen($("ov-rueck"), false);
+    if(weg === "online"){ appSchritt = 1; appSchrittMalen(r); }
+  });
+}
+
+function erledigt(r, weg, titel, text, felder){
+  var i = S.offen.indexOf(r.id);
+  if(i >= 0) S.offen.splice(i, 1);
+  if(!r.falle){ S.stand -= r.betrag; S.bezahlt = (S.bezahlt || 0) + r.betrag; }
+  if(weg === "papier") S.wegePapier++; else S.wegeOnline++;
+  speichern();
+  var h = '<div class="rm-kopf ok"><h3>' + esc(titel) + '</h3><p style="margin:0">' +
+    esc(text || (r.firma + " · " + geld(r.betrag) + " ist unterwegs. Neuer Kontostand: " + geld(S.stand) + ".")) + '</p></div>';
+  if(felder){
+    h += '<ul class="pruef">';
+    felder.forEach(function(x){
+      h += '<li><span class="zeichen j">✓</span><div><div class="lab">' + esc(x.lab) + '</div>' +
+           '<div class="erk">' + esc(x.erk || "") + '</div>' +
+           (x.war ? '<div class="war">' + esc(x.war) + '</div>' : '') + '</div></li>';
+    });
+    h += '</ul><p class="mini mute">' + (weg === "papier"
+      ? "Der Beleg geht zur Bank. Eine beleghafte Überweisung darf höchstens zwei Bankarbeitstage dauern."
+      : (appEcht ? "Als Echtzeit-Überweisung ist das Geld in wenigen Sekunden beim Empfänger."
+                 : "Online ist der Auftrag spätestens am nächsten Bankarbeitstag beim Empfänger.")) + '</p>';
+  }
+  h += '<div class="wahl"><button id="btn-rueck-zu">Zurück zum Tisch</button></div>';
+  $("rueck-inhalt").innerHTML = h;
+  zeigen($("ov-rueck"), true);
+  $("btn-rueck-zu").addEventListener("click", function(){
+    zeigen($("ov-rueck"), false); zeigen($("fall"), false); zumTisch();
+  });
+}
+
+/* ================= Klassenbank ================= */
+var B36 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function b36(n, stellen){
+  var s = "";
+  n = Math.floor(n);
+  while(n > 0){ s = B36.charAt(n % 36) + s; n = Math.floor(n / 36); }
+  while(s.length < stellen) s = "0" + s;
+  return s;
+}
+function b36z(s){ var n = 0; for(var i=0;i<s.length;i++) n = n*36 + B36.indexOf(s.charAt(i)); return n; }
+function bindung(iban){ return b36(fnv("kb|" + ibanRein(iban)) % 1296, 2); }
+function pruefzeichen(s){ var p = 0; for(var i=0;i<s.length;i++) p = (p + B36.indexOf(s.charAt(i)) * (i+3)) % 36; return B36.charAt(p); }
+function transferCode(empfIban, cent, vonName){
+  var ini = (entf(vonName).toUpperCase() + "XX").slice(0,2);
+  var kern = ini + b36(cent, 3) + bindung(empfIban);
+  return kern + pruefzeichen(kern);
+}
+function transferLesen(code){
+  var c = (code||"").toUpperCase().replace(/[^0-9A-Z]/g,"");
+  if(c.length !== 8) return null;
+  if(pruefzeichen(c.slice(0,7)) !== c.charAt(7)) return null;
+  return {von:c.slice(0,2), cent:b36z(c.slice(2,5)), bind:c.slice(5,7), code:c};
+}
+
+$("btn-klassenbank").addEventListener("click", kbStart);
+function kbStart(){
+  $("kb-inhalt").innerHTML =
+    '<h2 style="margin-top:0">Klassenbank</h2>' +
+    '<p class="mute" style="margin-top:0">Jeder in der Klasse hat ein eigenes Konto. Hier könnt ihr euch gegenseitig Geld überweisen – wie im echten Leben über die IBAN.</p>' +
+    '<div class="kbkarte"><div class="mini" style="opacity:.85">Deine IBAN – sag sie deinem Gegenüber oder schreib sie an die Tafel</div>' +
+    '<div class="ib">' + ibanFormat(S.iban) + '</div>' +
+    '<div class="mini" style="opacity:.85">' + esc(S.name) + ' · Klasse ' + esc(S.klasse) + ' · Kontostand ' + geld(S.stand) + '</div></div>' +
+    '<div class="kbwahl">' +
+    '<button id="kb-senden"><span class="t">Geld senden</span><span class="u">an die IBAN eines Mitschülers</span></button>' +
+    '<button class="sek" id="kb-empfangen"><span class="t">Geld empfangen</span><span class="u">Überweisungs-Code eingeben</span></button>' +
+    '</div>' +
+    '<p class="mini mute" style="margin-top:1.2rem">So läuft es: Du füllst die Überweisung aus und bekommst einen kurzen Code. Den gibst du deinem Mitschüler – er trägt ihn bei „Geld empfangen“ ein, und das Geld ist auf seinem Konto. Stimmt die IBAN nicht genau, passt der Code nicht zu seinem Konto.</p>' +
+    '<div class="wahl"><button class="sek" id="kb-zu">Zurück zum Tisch</button></div>';
+  zeigen($("ov-kb"), true);
+  $("kb-zu").addEventListener("click", function(){ zeigen($("ov-kb"), false); });
+  $("kb-senden").addEventListener("click", kbSenden);
+  $("kb-empfangen").addEventListener("click", kbEmpfangen);
+}
+function kbSenden(){
+  $("kb-inhalt").innerHTML =
+    '<h2 style="margin-top:0">Geld an einen Mitschüler senden</h2>' +
+    '<div class="feld"><label for="kb-name">Name des Empfängers</label><input id="kb-name" maxlength="20" autocomplete="off" placeholder="z. B. Tom"></div>' +
+    '<div class="feld"><label for="kb-iban">Seine oder ihre IBAN</label><input id="kb-iban" class="mono" maxlength="27" autocomplete="off" placeholder="DE.. .... .... .... .... .."></div>' +
+    '<div class="feld"><label for="kb-betrag">Betrag in Euro</label><input id="kb-betrag" inputmode="decimal" maxlength="8" autocomplete="off" placeholder="5,00"></div>' +
+    '<div class="feld"><label for="kb-zweck">Verwendungszweck</label><input id="kb-zweck" maxlength="40" autocomplete="off" placeholder="z. B. Kinokarte"></div>' +
+    '<p id="kb-fehler" class="mini hide" style="color:var(--rot);font-weight:600"></p>' +
+    '<div class="wahl"><button class="sek" id="kb-zurueck">Zurück</button><button id="kb-los">Überweisung ausführen</button></div>';
+  $("kb-iban").addEventListener("input", function(){ this.value = ibanFormat(this.value); });
+  $("kb-zurueck").addEventListener("click", kbStart);
+  $("kb-los").addEventListener("click", function(){
+    var fe = $("kb-fehler");
+    function nein(m){ fe.textContent = m; zeigen(fe, true); }
+    var name = $("kb-name").value.trim();
+    var iban = ibanRein($("kb-iban").value);
+    var bs = $("kb-betrag").value.replace(/\s|€/g,"").replace(",",".");
+    var cent = bs === "" ? -1 : Math.round(Number(bs)*100);
+    var zweck = $("kb-zweck").value.trim();
+    if(name.length < 2) return nein("Trag den Namen des Empfängers ein.");
+    if(iban.length !== 22) return nein("Eine deutsche IBAN hat 22 Stellen – du hast " + iban.length + ".");
+    if(!ibanGueltig(iban)) return nein("Die Prüfziffer passt nicht. Da ist ein Zahlendreher drin.");
+    if(iban === S.iban) return nein("Das ist deine eigene IBAN. Frag deinen Mitschüler nach seiner.");
+    if(iban.slice(4,12) !== KLASSEN_BLZ) return nein("Diese IBAN gehört nicht zur Klassenbank. Alle Konten eurer Klasse beginnen mit DE.. 8205 1000.");
+    if(isNaN(cent) || cent <= 0) return nein("Trag einen Betrag ein, zum Beispiel 5,00.");
+    if(cent > 46655) return nein("In der Klassenbank gehen höchstens 466,00 € auf einmal.");
+    if(cent > S.stand) return nein("So viel ist nicht auf deinem Konto. Du hast " + geld(S.stand) + ".");
+    if(!zweck) return nein("Schreib dazu, wofür das Geld ist.");
+    zeigen(fe, false);
+    S.stand -= cent; S.kbGesendet++;
+    speichern();
+    var code = transferCode(iban, cent, S.name);
+    $("kb-inhalt").innerHTML =
+      '<div class="rm-kopf ok"><h3>Überweisung ausgeführt</h3><p style="margin:0">' +
+      esc(geld(cent)) + ' an ' + esc(name) + '. Neuer Kontostand: ' + geld(S.stand) + '.</p></div>' +
+      '<p>Gib ' + esc(name) + ' jetzt diesen Code. Erst damit landet das Geld auf dem anderen Konto – so wie eine Gutschrift erst auf dem Kontoauszug auftaucht.</p>' +
+      '<div class="codegross"><div class="mini">Überweisungs-Code</div><div class="c">' + esc(code.slice(0,4) + " " + code.slice(4)) + '</div></div>' +
+      '<p class="mini mute">Der Code passt nur zu der IBAN, die du eingetippt hast. Hast du dich vertippt, kann ' + esc(name) + ' ihn nicht einlösen – genau wie im echten Leben, wo das Geld dann woanders landet.</p>' +
+      '<div class="wahl"><button class="sek" id="kb-zurueck2">Noch eine Überweisung</button><button id="kb-zu2">Zurück zum Tisch</button></div>';
+    $("kb-zurueck2").addEventListener("click", kbSenden);
+    $("kb-zu2").addEventListener("click", function(){ zeigen($("ov-kb"), false); tischZeichnen(); });
+  });
+}
+function kbEmpfangen(){
+  $("kb-inhalt").innerHTML =
+    '<h2 style="margin-top:0">Geld empfangen</h2>' +
+    '<p class="mute" style="margin-top:0">Trag den Code ein, den dein Mitschüler bekommen hat.</p>' +
+    '<div class="feld"><label for="kb-code">Überweisungs-Code</label><input id="kb-code" class="mono" maxlength="10" autocomplete="off" placeholder="TO1F 4KQ9"></div>' +
+    '<p id="kb-fehler2" class="mini hide" style="color:var(--rot);font-weight:600"></p>' +
+    '<div class="wahl"><button class="sek" id="kb-zurueck3">Zurück</button><button id="kb-los2">Einlösen</button></div>';
+  $("kb-zurueck3").addEventListener("click", kbStart);
+  $("kb-los2").addEventListener("click", function(){
+    var fe = $("kb-fehler2");
+    function nein(m){ fe.textContent = m; zeigen(fe, true); }
+    var d = transferLesen($("kb-code").value);
+    if(!d) return nein("Diesen Code gibt es nicht. Acht Zeichen, bitte genau abtippen.");
+    if(S.eingeloest.indexOf(d.code) >= 0) return nein("Dieser Code wurde schon eingelöst. Jeder Code gilt nur einmal.");
+    if(d.bind !== bindung(S.iban)) return nein("Dieser Code gehört nicht zu deiner IBAN. Dein Mitschüler hat sich beim Abtippen vertippt – das Geld ist an ein anderes Konto gegangen.");
+    S.eingeloest.push(d.code); S.stand += d.cent; S.kbEmpfangen++;
+    speichern();
+    $("kb-inhalt").innerHTML =
+      '<div class="rm-kopf ok"><h3>Gutschrift</h3><p style="margin:0">' + geld(d.cent) +
+      ' sind auf deinem Konto eingegangen. Neuer Kontostand: ' + geld(S.stand) + '.</p></div>' +
+      '<p class="mini mute">Im echten Leben siehst du so eine Gutschrift auf deinem Kontoauszug – mit Absender und Verwendungszweck.</p>' +
+      '<div class="wahl"><button class="sek" id="kb-zurueck4">Noch einen Code</button><button id="kb-zu3">Zurück zum Tisch</button></div>';
+    $("kb-zurueck4").addEventListener("click", kbEmpfangen);
+    $("kb-zu3").addEventListener("click", function(){ zeigen($("ov-kb"), false); tischZeichnen(); });
+  });
+}
+
+/* ================= Abgabe-Code ================= */
+function begrenze(n, max){ n = Number(n) || 0; return n < 0 ? 0 : (n > max ? max : n); }
+function codeBauen(){
+  var min = begrenze(Math.max(1, Math.round((Date.now() - S.start)/60000)), 63);
+  var bits = begrenze(5 - S.offen.length, 7);
+  bits = bits * 16 + begrenze(S.fehler.iban, 15);
+  bits = bits * 16 + begrenze(S.fehler.betrag, 15);
+  bits = bits * 16 + begrenze(S.fehler.zweck, 15);
+  bits = bits * 16 + begrenze(S.fehler.name, 15);
+  bits = bits * 16 + begrenze(S.fehler.zahler, 15);
+  bits = bits * 4  + begrenze(S.fehler.vop, 3);
+  bits = bits * 64 + min;
+  bits = bits * 8  + begrenze(S.wegePapier, 7);
+  bits = bits * 8  + begrenze(S.wegeOnline, 7);
+  bits = bits * 8  + begrenze(S.kbGesendet + S.kbEmpfangen, 7);
+  bits = bits * 8  + begrenze(S.tipps || 0, 7);
+  var s = b36(bits, 9);
+  return (S.name.toUpperCase().replace(/[^A-ZÄÖÜ]/g,"").slice(0,6) || "X") + "." +
+         S.klasse.toUpperCase().replace(/[^A-Z0-9]/g,"") + "-" + s + pruefzeichen(s);
+}
+function codeLesen(code){
+  var c = (code||"").trim().toUpperCase().replace(/\s/g,"");
+  var m = c.match(/^([A-ZÄÖÜ]{1,6})\.([A-Z0-9]{1,3})-([0-9A-Z]{10})$/);
+  if(!m) return null;
+  var nutz = m[3].slice(0,9);
+  if(pruefzeichen(nutz) !== m[3].charAt(9)) return null;
+  var n = b36z(nutz);
+  var tipps = n % 8; n = Math.floor(n/8);
+  var kb = n % 8; n = Math.floor(n/8);
+  var online = n % 8; n = Math.floor(n/8);
+  var papier = n % 8; n = Math.floor(n/8);
+  var min = n % 64; n = Math.floor(n/64);
+  var vop = n % 4; n = Math.floor(n/4);
+  var zahler = n % 16; n = Math.floor(n/16);
+  var name = n % 16; n = Math.floor(n/16);
+  var zweck = n % 16; n = Math.floor(n/16);
+  var betrag = n % 16; n = Math.floor(n/16);
+  var iban = n % 16; n = Math.floor(n/16);
+  return {name:m[1], klasse:m[2], geloest:n % 8, min:min, papier:papier, online:online, kb:kb, tipps:tipps,
+          f:{iban:iban,betrag:betrag,zweck:zweck,name:name,zahler:zahler,vop:vop}};
+}
+
+/* ================= Auswertung ================= */
+$("btn-auswertung").addEventListener("click", zeigeEnde);
+function zeigeEnde(){
+  var geloest = 5 - S.offen.length;
+  var sumF = FELDREIHE.reduce(function(a,k){ return a + S.fehler[k]; }, 0);
+  var min = Math.max(1, Math.round((Date.now() - S.start)/60000));
+  var code = codeBauen();
+  var h = '<h2>Geschafft, ' + esc(S.name) + '.</h2>' +
+    '<p class="mute" style="margin-top:0">Fünf Fälle, ' + (sumF === 0 ? "keine Korrektur" : (sumF === 1 ? "eine Korrektur" : sumF + " Korrekturen")) +
+    ', ' + min + (min === 1 ? " Minute" : " Minuten") + '.</p>' +
+    '<div class="badges">' +
+      '<span class="badge' + (S.wegePapier > 0 ? " an" : "") + '">Überweisungsträger ausgefüllt</span>' +
+      '<span class="badge' + (S.wegeOnline > 0 ? " an" : "") + '">Online überwiesen</span>' +
+      '<span class="badge' + (S.fehler.vop === 0 ? " an" : "") + '">Betrugsversuch erkannt</span>' +
+      '<span class="badge' + (S.kbGesendet + S.kbEmpfangen > 0 ? " an" : "") + '">Klassenbank genutzt</span>' +
+      '<span class="badge' + ((S.tipps || 0) === 0 ? " an" : "") + '">ohne Tipps</span>' +
+      '<span class="badge' + (sumF === 0 ? " an" : "") + '">ohne Fehler</span>' +
+    '</div>' +
+    '<table class="bil"><tr><td>Kontostand am Anfang</td><td>' + geld(START_STAND) + '</td></tr>' +
+    '<tr><td>bezahlte Rechnungen</td><td>− ' + geld(S.bezahlt || 0) + '</td></tr>' +
+    (S.kbGesendet + S.kbEmpfangen > 0 ? '<tr><td>Klassenbank</td><td>' + S.kbGesendet + ' gesendet, ' + S.kbEmpfangen + ' empfangen</td></tr>' : '') +
+    '<tr><td>Kontostand jetzt</td><td>' + geld(S.stand) + '</td></tr></table>';
+  if(sumF > 0){
+    h += '<h3 style="font-size:1rem;margin-top:1.4rem">Woran es gehakt hat</h3><ul class="pruef">';
+    FELDREIHE.forEach(function(k){
+      if(S.fehler[k] > 0) h += '<li><span class="zeichen n">' + S.fehler[k] + '</span><div><div class="lab">' + esc(FELDNAMEN[k]) + '</div></div></li>';
+    });
+    h += '</ul>';
+  }
+  h += '<div class="codebox"><div class="mini">Dein Abgabe-Code für die Lehrkraft</div>' +
+    '<div class="c">' + esc(code) + '</div>' +
+    '<button class="sek" id="btn-code-copy">Code kopieren</button>' +
+    '<p class="mini hide" id="code-ok" style="margin:.6rem 0 0">Kopiert.</p></div>' +
+    '<div class="lehrzeile"><b>Zum Vorzeigen:</b><br>' + esc(S.name) + ', Klasse ' + esc(S.klasse) +
+    ' · gelöst ' + geloest + ' von 5 · Korrekturen ' + sumF + ' · Tipps ' + (S.tipps || 0) + ' · ' + min + (min === 1 ? " Minute" : " Minuten") + '</div>' +
+    '<p style="margin-top:1.4rem;display:flex;gap:.7rem;flex-wrap:wrap">' +
+    '<button class="sek" id="btn-zurueck-tisch">Zurück zum Tisch</button>' +
+    '<button class="sek" id="btn-neu">Noch einmal von vorn</button></p>';
+  $("ende-inhalt").innerHTML = h;
+  zeigen($("desk"), false); zeigen($("fall"), false); zeigen($("ende"), true);
+  window.scrollTo(0,0);
+  $("btn-code-copy").addEventListener("click", function(){
+    try{ navigator.clipboard.writeText(code).then(function(){ zeigen($("code-ok"), true); }, function(){}); }catch(e){}
+  });
+  $("btn-zurueck-tisch").addEventListener("click", zumTisch);
+  $("btn-neu").addEventListener("click", function(){
+    try{ localStorage.removeItem("ueberweisung-v2"); }catch(e){}
+    location.reload();
+  });
+}
+
+/* ================= Lehreransicht ================= */
+var LISTE = [];
+function lehrerLaden(){
+  try{ var r = localStorage.getItem("ueberweisung-lehrer2"); LISTE = r ? JSON.parse(r) : []; if(!Array.isArray(LISTE)) LISTE = []; }
+  catch(e){ LISTE = []; }
+}
+function lehrerSpeichern(){ try{ localStorage.setItem("ueberweisung-lehrer2", JSON.stringify(LISTE)); }catch(e){} }
+$("btn-l-auf").addEventListener("click", function(){
+  if($("l-pw").value.trim().toLowerCase() === "wrt8"){
+    zeigen($("lehrer-gate"), false); zeigen($("lehrer-inhalt"), true);
+    lehrerLaden(); lehrerZeichnen();
+  } else zeigen($("l-pwfehler"), true);
+});
+$("l-pw").addEventListener("keydown", function(e){ if(e.key === "Enter") $("btn-l-auf").click(); });
+$("l-code").addEventListener("keydown", function(e){ if(e.key === "Enter") $("btn-l-add").click(); });
+$("btn-l-add").addEventListener("click", function(){
+  var d = codeLesen($("l-code").value), fe = $("l-fehler");
+  if(!d){ fe.textContent = "Der Code lässt sich nicht lesen. Bitte genau abtippen, mit Punkt und Bindestrich."; zeigen(fe, true); return; }
+  zeigen(fe, false);
+  LISTE = LISTE.filter(function(x){ return !(x.name === d.name && x.klasse === d.klasse); });
+  LISTE.push(d);
+  LISTE.sort(function(a,b){ return a.name < b.name ? -1 : 1; });
+  lehrerSpeichern(); lehrerZeichnen();
+  $("l-code").value = ""; $("l-code").focus();
+});
+$("btn-l-clear").addEventListener("click", function(){ LISTE = []; lehrerSpeichern(); lehrerZeichnen(); });
+$("btn-l-copy").addEventListener("click", function(){
+  var z = ["Name\tKlasse\tGelöst\tKorrekturen\tIBAN\tBetrag\tZweck\tEmpfänger\tEigene Angaben\tWarnung\tMinuten\tTipps\tFormular\tOnline\tKlassenbank"];
+  LISTE.forEach(function(d){
+    var s = FELDREIHE.reduce(function(a,k){ return a + d.f[k]; }, 0);
+    z.push([d.name,d.klasse,d.geloest+" von 5",s,d.f.iban,d.f.betrag,d.f.zweck,d.f.name,d.f.zahler,d.f.vop,d.min,d.tipps||0,d.papier,d.online,d.kb].join("\t"));
+  });
+  try{ navigator.clipboard.writeText(z.join("\n")).then(function(){ zeigen($("l-copy-ok"), true); }, function(){}); }catch(e){}
+});
+function lehrerZeichnen(){
+  zeigen($("l-leer"), LISTE.length === 0);
+  zeigen($("l-daten"), LISTE.length > 0);
+  if(!LISTE.length) return;
+  var h = '<tr><th>Name</th><th>Kl.</th><th class="z">Gelöst</th><th class="z">Korr.</th>';
+  FELDREIHE.forEach(function(k){ h += '<th class="z">' + esc(FELDNAMEN[k]) + '</th>'; });
+  h += '<th class="z">Min.</th><th class="z">Tipps</th><th class="z">Weg</th><th class="z">Bank</th></tr>';
+  LISTE.forEach(function(d){
+    var s = FELDREIHE.reduce(function(a,k){ return a + d.f[k]; }, 0);
+    h += '<tr><td>' + esc(d.name) + '</td><td>' + esc(d.klasse) + '</td>' +
+      '<td class="z"' + (d.geloest < 5 ? ' style="color:var(--rot);font-weight:600"' : '') + '>' + d.geloest + '/5</td>' +
+      '<td class="z"><b>' + s + '</b></td>';
+    FELDREIHE.forEach(function(k){
+      h += '<td class="z"' + (d.f[k] > 0 ? ' style="color:var(--rot);font-weight:600"' : ' class="z mute"') + '>' + (d.f[k] || "·") + '</td>';
+    });
+    h += '<td class="z">' + d.min + '</td><td class="z">' + (d.tipps || "·") + '</td><td class="z mini">' + d.papier + " / " + d.online + '</td><td class="z mini">' + d.kb + '</td></tr>';
+  });
+  $("l-tabelle").innerHTML = h;
+  var b = "";
+  FELDREIHE.forEach(function(k){
+    var n = LISTE.filter(function(d){ return d.f[k] > 0; }).length;
+    b += '<div class="balken"><span>' + esc(FELDNAMEN[k]) + '</span><span class="bar"><i style="width:' +
+         Math.round(n / LISTE.length * 100) + '%"></i></span><span>' + n + '</span></div>';
+  });
+  b += '<p class="mini mute">Zahl der Schüler, die bei diesem Feld mindestens einmal korrigieren mussten (von ' + LISTE.length + ').</p>';
+  $("l-balken").innerHTML = b;
+}
+
+/* ================= Start ================= */
+function route(){
+  var hash = (location.hash || "").replace("#","");
+  if(hash === "lehrer"){
+    ["start","desk","fall","ende"].forEach(function(i){ zeigen($(i), false); });
+    zeigen($("lehrer"), true);
+    return;
+  }
+  zeigen($("lehrer"), false);
+  if(S.name && S.start){
+    if(S.offen.length === 0) zeigeEnde(); else zumTisch();
+  } else zeigen($("start"), true);
+}
+laden();
+route();
+window.addEventListener("hashchange", route);
+})();
+</script>
+</body>
+</html>
